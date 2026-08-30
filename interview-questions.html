@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DE 面试题库 · 面试官手册</title>
+<style>
+  :root { --accent:#2563eb; --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --warn:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang SC","Segoe UI",sans-serif; background:var(--bg); color:#1e293b; }
+  .layout { display:flex; max-width:1280px; margin:0 auto; }
+  nav { width:260px; flex-shrink:0; position:sticky; top:0; height:100vh; overflow-y:auto;
+        padding:24px 16px; border-right:1px solid var(--border); background:var(--card); }
+  nav h1 { font-size:17px; margin:0 0 4px; }
+  nav .sub { font-size:12px; color:#64748b; margin-bottom:16px; }
+  nav ul { list-style:none; padding:0; margin:0; }
+  nav li { margin:6px 0; }
+  nav a { color:#334155; text-decoration:none; font-size:14px; }
+  nav a:hover { color:var(--accent); }
+  main { flex:1; padding:24px 32px; min-width:0; }
+  .filters { position:sticky; top:0; background:var(--bg); padding:10px 0; z-index:10;
+             border-bottom:1px solid var(--border); margin-bottom:16px; font-size:14px; }
+  .filters button { margin:2px 4px 2px 0; padding:4px 12px; border:1px solid var(--border);
+                    border-radius:999px; background:#fff; cursor:pointer; font-size:13px; }
+  .filters button.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+  section.dim > h2 { font-size:20px; border-bottom:2px solid var(--accent); padding-bottom:6px; margin-top:36px; }
+  .question { background:var(--card); border:1px solid var(--border); border-radius:10px;
+              padding:20px 24px; margin:16px 0; }
+  .question h3 { margin:0 0 8px; font-size:17px; }
+  .badges { margin-bottom:12px; }
+  .badge { display:inline-block; font-size:12px; padding:2px 10px; border-radius:999px; margin-right:6px; }
+  .badge.diff { background:#fee2e2; color:#b91c1c; }
+  .badge.level { background:#dbeafe; color:#1d4ed8; }
+  .badge.dialect { background:#dcfce7; color:#15803d; }
+  .badge.time { background:#f1f5f9; color:#475569; }
+  details.interviewer { margin-top:16px; border:1px dashed var(--warn); border-radius:8px; background:#fffbeb; }
+  details.interviewer > summary { cursor:pointer; padding:10px 14px; font-size:13px; color:var(--warn); font-weight:600; }
+  .interviewer-body { padding:0 18px 14px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px; border-radius:8px; overflow-x:auto; font-size:13px; }
+  code { font-family:"SF Mono",Menlo,monospace; }
+  p code, li code { background:#f1f5f9; padding:1px 5px; border-radius:4px; font-size:13px; }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; margin:12px 0; font-size:14px; }
+  th, td { border:1px solid var(--border); padding:6px 12px; text-align:left; }
+  th { background:#f1f5f9; }
+  section.appendix { margin-top:40px; }
+  section.appendix h2 { font-size:19px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+  @media (max-width:900px) { nav { display:none; } main { padding:16px; } }
+  @media print { nav, .filters { display:none; } details.interviewer { display:block; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav>
+    <h1>DE 面试题库</h1>
+    <div class="sub">面试官手册 · 共 19 道题 · 答案默认折叠<br>评分原则与组卷规范见 docs/superpowers/specs/</div>
+    <ul><li><a href="#sec-SQL">SQL · 高难度 SQL 编写（4 题）</a></li>
+<li><a href="#sec-TUNE">TUNE · SQL 调优（2 题）</a></li>
+<li><a href="#sec-ENG">ENG · 底层引擎排查（5 题）</a></li>
+<li><a href="#sec-MET">MET · 指标与指标层设计（2 题）</a></li>
+<li><a href="#sec-API">API · Data API 设计（2 题）</a></li>
+<li><a href="#sec-ETL">ETL · ETL 关键技术（2 题）</a></li>
+<li><a href="#sec-PY">PY · Python 工程能力（2 题）</a></li></ul>
+  </nav>
+  <main>
+    <div class="filters">
+      难度筛选：
+      <button data-f="" class="active">全部</button>
+      <button data-f="L1">L1</button>
+      <button data-f="L2">L2</button>
+      <button data-f="L3">L3</button>
+      <span style="margin-left:16px">
+        <button onclick="document.querySelectorAll('details.interviewer').forEach(d=>d.open=true)">展开全部答案</button>
+        <button onclick="document.querySelectorAll('details.interviewer').forEach(d=>d.open=false)">收起全部答案</button>
+      </span>
+    </div>
+    <section class="dim" id="sec-SQL"><h2>SQL · 高难度 SQL 编写</h2>
+    <article class="question" data-dim="SQL" data-diff="L2" id="SQL-001">
+      <h3>SQL-001 连续活跃区间（Gaps and Islands）</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge dialect">BigQuery / Hive / Spark SQL</span><span class="badge time">20 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>业务方需要评估用户粘性：找出每个用户<strong>连续登录 ≥ 3 天</strong>的所有区间，输出用户 ID、区间起止日期、连续天数。同一用户同一天可能有多条登录事件（需要去重）。</p>
+<p>表结构：<code>events(user_id STRING, event_time TIMESTAMP, event_type STRING)</code>，<code>event_type='login'</code> 为登录事件。</p>
+<p>构造测试数据语句（BigQuery，供面试官验证答案）：</p>
+<pre><code class="language-sql">CREATE OR REPLACE TABLE events AS
+SELECT * FROM UNNEST([
+  STRUCT('u1' AS user_id, TIMESTAMP '2026-01-01 09:00:00' AS event_time, 'login' AS event_type),
+  STRUCT('u1', TIMESTAMP '2026-01-01 18:30:00', 'login'),  -- 同日重复
+  STRUCT('u1', TIMESTAMP '2026-01-02 08:00:00', 'login'),
+  STRUCT('u1', TIMESTAMP '2026-01-03 10:00:00', 'login'),
+  STRUCT('u1', TIMESTAMP '2026-01-05 09:00:00', 'login'),  -- 断档后新区间
+  STRUCT('u1', TIMESTAMP '2026-01-06 09:00:00', 'login'),
+  STRUCT('u2', TIMESTAMP '2026-01-01 09:00:00', 'login'),
+  STRUCT('u2', TIMESTAMP '2026-01-02 09:00:00', 'click'),  -- 非登录事件
+  STRUCT('u2', TIMESTAMP '2026-01-03 09:00:00', 'login')
+]);
+</code></pre>
+<p>期望结果：<code>u1 | 2026-01-01 | 2026-01-03 | 3</code>（u1 的 01-05~01-06 只有 2 天不满足；u2 不足 3 天）。</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>BigQuery：</p>
+<pre><code class="language-sql">WITH daily AS (
+  SELECT DISTINCT user_id, DATE(event_time) AS login_date
+  FROM events
+  WHERE event_type = 'login'
+),
+grp AS (
+  SELECT
+    user_id,
+    login_date,
+    DATE_SUB(
+      login_date,
+      INTERVAL ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) DAY
+    ) AS grp_id
+  FROM daily
+)
+SELECT
+  user_id,
+  MIN(login_date)  AS start_date,
+  MAX(login_date)  AS end_date,
+  COUNT(*)         AS streak_days
+FROM grp
+GROUP BY user_id, grp_id
+HAVING COUNT(*) &gt;= 3;
+</code></pre>
+<p>Hive / Spark SQL 差异点：</p>
+<pre><code class="language-sql">-- grp 子查询改为：
+DATE_SUB(login_date, CAST(ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS INT)) AS grp_id
+-- Hive 中 DISTINCT 改写为 GROUP BY user_id, login_date 更稳；外层 HAVING 语义相同
+</code></pre>
+<p>原理：同一连续区间内，<code>login_date - row_number</code> 为定值，据此分组。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：独立写出 ROW_NUMBER 分组技巧；主动去重（DISTINCT/GROUP BY）；能解释 grp_id 为什么连续区间内是定值；能指出方言差异</li>
+<li>3 分：写出核心技巧，但遗漏去重，经提示后立即意识到同日多条记录会使 COUNT 虚高</li>
+<li>2 分：使用了 LAG 逐行比较的思路但实现不完整，或思路正确但无法写出完整 SQL</li>
+<li>1 分：仅能写出 <code>GROUP BY user_id</code> 聚合，无法处理"连续"语义</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>如果允许"断 1 天仍算连续"（如中间漏登 1 天），应如何修改？（考察能否推广：改 grp_id 生成逻辑或先补日期 spine）</li>
+<li>数据量 10 亿行时这个 SQL 的性能瓶颈在哪？（DISTINCT 全局 shuffle；能否先按分区过滤）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>遗漏 <code>DISTINCT</code>，同日多次登录使 COUNT 虚高 → 识别信号：结果中 streak_days 明显偏大</li>
+<li>使用 <code>LAG</code> 标记断点后直接过滤，丢失了"区间"信息</li>
+<li>把 <code>ROW_NUMBER</code> 写在没排序的窗口上</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="SQL" data-diff="L2" id="SQL-002">
+      <h3>SQL-002 会话切分（Sessionization）</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge dialect">BigQuery / Hive / Spark SQL</span><span class="badge time">25 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>产品团队要做行为分析：将用户事件流划分为"会话（session）"。规则：<strong>同一用户相邻两条事件间隔超过 30 分钟则开启新会话</strong>。输出每个会话的 session_id（用户内唯一）、开始时间、结束时间、事件数、时长（秒）。</p>
+<p>表结构：<code>events(user_id STRING, event_time TIMESTAMP, event_type STRING)</code>。</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>BigQuery：</p>
+<pre><code class="language-sql">WITH marked AS (
+  SELECT
+    user_id,
+    event_time,
+    CASE
+      WHEN LAG(event_time) OVER (PARTITION BY user_id ORDER BY event_time) IS NULL
+        OR TIMESTAMP_DIFF(
+             event_time,
+             LAG(event_time) OVER (PARTITION BY user_id ORDER BY event_time),
+             MINUTE) &gt; 30
+      THEN 1 ELSE 0
+    END AS is_new_session
+  FROM events
+),
+sessioned AS (
+  SELECT
+    user_id,
+    event_time,
+    SUM(is_new_session) OVER (PARTITION BY user_id ORDER BY event_time) AS session_seq
+  FROM marked
+)
+SELECT
+  user_id,
+  session_seq AS session_id,
+  MIN(event_time) AS session_start,
+  MAX(event_time) AS session_end,
+  COUNT(*) AS event_count,
+  TIMESTAMP_DIFF(MAX(event_time), MIN(event_time), SECOND) AS duration_sec
+FROM sessioned
+GROUP BY user_id, session_seq;
+</code></pre>
+<p>Hive / Spark SQL 差异点：时间差用 <code>unix_timestamp(event_time) - unix_timestamp(prev_time) &gt; 1800</code>；建议将 <code>LAG</code> 先物化为一层子查询，避免在 CASE 中重复编写窗口表达式。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：独立完成"LAG 标记 → 累加成组"两步模式；能说明为什么 session_seq 在单个用户内唯一且递增；主动讨论事件乱序/重复的处理</li>
+<li>3 分：模式正确但细节有误（如混淆 <code>&gt;= 30</code> 与 <code>&gt; 30</code>，但能自行发现并纠正）</li>
+<li>2 分：知道要用 LAG 但未能想到用累加求和构造 session 键，经提示后完成</li>
+<li>1 分：试图用自连接两两比较事件</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>单事件会话的 duration 是多少？（0，符合预期吗？业务上可能要特殊处理）</li>
+<li>如果数据是实时流入的，该 30 分钟规则在流式场景下应如何实现？（Flink session window with gap 30min —— 考察能否将 SQL 语义映射到流处理概念）</li>
+<li>若事件可能乱序到达 5 分钟，会话边界会产生何种错误？（考察对"会话切分依赖严格有序"的理解）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>用 <code>ROW_NUMBER</code> 差值代替 <code>SUM</code> 累加 —— 在"间隔不等"场景下会出错（gaps-and-islands 的误用，两个模式的适用边界是优秀候选人必答点）</li>
+<li><code>PARTITION BY user_id</code> 漏掉，跨用户比较时间</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="SQL" data-diff="L3" id="SQL-003">
+      <h3>SQL-003 7 日滑动 GMV（缺失日期补零 + 窗口帧）</h3>
+      <div class="badges"><span class="badge diff">L3</span><span class="badge level">高级 / Staff</span><span class="badge dialect">BigQuery / Hive / Spark SQL（要求候选人指出两种实现的差异）</span><span class="badge time">30 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>风控团队需要每个商品的<strong>当日 GMV 与过去 7 日（含当日）滑动 GMV</strong>，用于环比监控。难点：商品不是每天都有成交，<strong>没有成交的日期必须补零</strong>，否则滑动窗口会算错（候选人需要自己发现这一点）。输出：<code>product_id, dt, gmv, gmv_7d</code>。</p>
+<p>表结构：<code>orders(order_id STRING, product_id STRING, amount NUMERIC, status STRING, paid_at TIMESTAMP)</code>，<code>status='paid'</code> 为有效成交。统计区间：2026-01-01 至 2026-01-31。</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>BigQuery：</p>
+<pre><code class="language-sql">WITH spine AS (
+  SELECT dt FROM UNNEST(GENERATE_DATE_ARRAY('2026-01-01', '2026-01-31')) AS dt
+),
+daily AS (
+  SELECT product_id, DATE(paid_at) AS dt, SUM(amount) AS gmv
+  FROM orders
+  WHERE status = 'paid'
+  GROUP BY product_id, dt
+),
+filled AS (
+  SELECT
+    p.product_id,
+    s.dt,
+    COALESCE(d.gmv, 0) AS gmv
+  FROM (SELECT DISTINCT product_id FROM daily) p
+  CROSS JOIN spine s
+  LEFT JOIN daily d ON d.product_id = p.product_id AND d.dt = s.dt
+)
+SELECT
+  product_id,
+  dt,
+  gmv,
+  SUM(gmv) OVER (
+    PARTITION BY product_id
+    ORDER BY dt
+    ROWS BETWEEN 6 PRECEDING AND CURRENT ROW
+  ) AS gmv_7d
+FROM filled;
+</code></pre>
+<p>Hive / Spark SQL 差异点：</p>
+<ul>
+<li>无 <code>GENERATE_DATE_ARRAY</code>，可采用 <code>SELECT posexplode(split(space(30), ' '))</code> 的写法或已有维度表 <code>dim_date</code>；生产实践中应直接回答"使用维度表"，能说明原因（无需每次临时生成，且附带财年日历等属性）可加分</li>
+<li><code>ROWS BETWEEN 6 PRECEDING AND CURRENT ROW</code> 语法两者一致</li>
+<li>注意 Spark 默认 <code>RANGE</code> 帧与 <code>ROWS</code> 帧的语义差异</li>
+</ul>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：主动发现补零问题并构造日期 spine；正确使用 <code>ROWS BETWEEN</code>（而非默认 RANGE）；能说明 <code>CROSS JOIN spine</code> 的数据量可控性；指出应优先用现成维度表</li>
+<li>3 分：窗口帧正确，但没意识到缺失日期问题，经提示"某商品 1 月 3 日没成交"后能立刻修正</li>
+<li>2 分：直接对 daily 表做滑动窗口（缺失日期被窗口跳过，导致 7 日窗口实际跨了 10 天），提示后仍需要较多引导才能修正</li>
+<li>1 分：不知道窗口帧概念，或用 7 次自连接实现</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>如果要求"过去 7 个<strong>有成交</strong>日的 GMV"而不是自然日，怎么改？（答案：不补零，直接 ROWS BETWEEN；对比两题考察对窗口帧作用对象的深刻理解）</li>
+<li>商品数 100 万、日期 365 天，CROSS JOIN 之后 3.65 亿行，是否有更节省计算资源的写法？（可按有成交的商品+日期范围做稀疏处理，或用维表物化）</li>
+<li>月初 1 月 1 日的 gmv_7d 需要上一年 12 月的数据，当前写法是否正确？（不正确——spine 起点即窗口边界，统计区间应比输出区间多取 6 天；考察边界严谨性）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>不补零直接做滑动窗口计算 → 识别信号：候选人没有追问"每天都有成交吗"</li>
+<li>用 <code>RANGE BETWEEN INTERVAL 6 DAY PRECEDING</code>（BigQuery）但未补零 —— RANGE 帧在稀疏数据上行为与预期不符</li>
+<li>统计区间与输出区间混为一谈，窗口在边界处截断</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="SQL" data-diff="L2" id="SQL-004">
+      <h3>SQL-004 代码审查与错误排查：有 bug 的商户统计 SQL（Code Review）</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge dialect">通用（标准 SQL，BigQuery / Hive / Spark SQL 行为一致）</span><span class="badge time">20 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>运营需求：统计 2026 年 7 月新加坡（country='SG'）每个商户的<strong>有效订单数、总交易额</strong>，按交易额降序出报表。分析师提交了如下 SQL——其可以正常执行，但结果不正确。请找出其中<strong>所有的 bug</strong>（共 5 个），说明每个 bug 导致什么错误结果，并给出修复后的 SQL。</p>
+<p>表结构：</p>
+<ul>
+<li><code>orders(order_id, merchant_id, user_id, amount, status, created_at)</code>——订单表，<code>status</code> 取值 SUCCESS/CANCELLED，可能为 NULL</li>
+<li><code>merchants(merchant_id, merchant_name, country, is_current)</code>——商户维表，<strong>带历史版本</strong>（同一 merchant_id 可能有多行，is_current=true 为当前版本）；不同商户可能同名</li>
+</ul>
+<p>有 bug 的 SQL：</p>
+<pre><code class="language-sql">SELECT
+  m.merchant_name,
+  COUNT(o.order_id)                AS order_cnt,
+  SUM(o.amount)                    AS total_amount
+FROM orders o
+LEFT JOIN merchants m
+  ON o.merchant_id = m.merchant_id
+WHERE o.status &lt;&gt; 'CANCELLED'
+  AND o.created_at BETWEEN '2026-07-01' AND '2026-07-31'
+  AND m.country = 'SG'
+GROUP BY m.merchant_name
+ORDER BY total_amount DESC;
+</code></pre>
+<p>构造测试数据语句（供面试官验证使用，标准 SQL，DuckDB/BigQuery 均可执行）：</p>
+<pre><code class="language-sql">CREATE TABLE merchants(merchant_id VARCHAR, merchant_name VARCHAR, country VARCHAR, is_current BOOLEAN);
+INSERT INTO merchants VALUES
+('M1','Alpha Store','SG', false),   -- M1 的历史版本
+('M1','Alpha Store','SG', true),    -- M1 的当前版本
+('M2','Beta Shop','SG', true),
+('M3','Gamma','MY', true),
+('M4','City Mart','SG', true),
+('M5','City Mart','SG', true);      -- 与 M4 同名
+
+CREATE TABLE orders(order_id VARCHAR, merchant_id VARCHAR, user_id VARCHAR, amount DECIMAL(10,2), status VARCHAR, created_at TIMESTAMP);
+INSERT INTO orders VALUES
+('o1','M1','u1',100,'SUCCESS','2026-07-05 10:00:00'),
+('o2','M2','u1',200,'SUCCESS','2026-07-31 15:00:00'),   -- 7月31日下午，BETWEEN 会丢
+('o3','M2','u2',300,NULL,'2026-07-10 08:00:00'),        -- status 为 NULL
+('o4','M9','u3',400,'SUCCESS','2026-07-12 09:00:00'),   -- 维表无此商户
+('o5','M4','u4',150,'SUCCESS','2026-07-20 11:00:00'),
+('o6','M5','u5',250,'SUCCESS','2026-07-21 12:00:00'),
+('o7','M2','u2',50,'CANCELLED','2026-07-15 10:00:00');
+</code></pre></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>5 个 bug（按隐蔽程度从浅到深）：</p>
+<ol>
+<li><strong>时间边界丢数据</strong>：<code>BETWEEN '2026-07-01' AND '2026-07-31'</code> 含两端，而 <code>'2026-07-31'</code> 作为时间戳是 31 号 00:00:00 → <strong>7 月 31 日白天的数据全部丢失</strong>（测试数据中 o2 被丢弃）。修复：<code>&gt;= '2026-07-01' AND &lt; '2026-08-01'</code> 半开区间。</li>
+<li><strong>NULL 被静默过滤</strong>：<code>status &lt;&gt; 'CANCELLED'</code> 对 status=NULL 的订单求值结果为 NULL（非 true）→ 被 WHERE 过滤（o3 被丢弃）。修复：<code>(o.status &lt;&gt; 'CANCELLED' OR o.status IS NULL)</code>——且应主动向业务确认 NULL 的语义，而不是自行假设。</li>
+<li><strong>LEFT JOIN 被 WHERE 退化成 INNER JOIN</strong>：<code>m.country = 'SG'</code> 放在 WHERE 中，未匹配到维表记录的订单（o4/M9）右侧全 NULL，被过滤 → LEFT JOIN 失去作用，这些订单被<strong>静默丢弃且无任何报错</strong>。修复：确认业务语义——若只统计 SG 商户就显式写 INNER JOIN；若要保留无法归因的订单，country 条件必须挪到 ON 子句。</li>
+<li><strong>分组键用错</strong>：<code>GROUP BY merchant_name</code> 按名称分组，同名商户 M4/M5（都叫 City Mart）被合并成一行。修复：按 <code>merchant_id</code> 分组，名称随组带出 <code>GROUP BY o.merchant_id, m.merchant_name</code>。</li>
+<li><strong>维表未去重导致 JOIN 膨胀（最隐蔽）</strong>：merchants 带历史版本，M1 有两行 → o1 被 JOIN 出两行，COUNT 和 SUM <strong>翻倍</strong>（测试数据中 Alpha Store 错误地显示 2 单 / 200）。修复：JOIN 前先过滤 <code>is_current = true</code>。这是生产中最常见的"数字翻倍"根因。</li>
+</ol>
+<p>修复后的 SQL：</p>
+<pre><code class="language-sql">WITH cur_merchants AS (
+  SELECT merchant_id, merchant_name, country
+  FROM merchants
+  WHERE is_current = true            -- 修 bug 5：维表去重
+)
+SELECT
+  o.merchant_id,
+  m.merchant_name,
+  COUNT(*)        AS order_cnt,
+  SUM(o.amount)   AS total_amount
+FROM orders o
+INNER JOIN cur_merchants m           -- 修 bug 3：业务语义是&quot;只看 SG 商户&quot;，显式 INNER
+  ON o.merchant_id = m.merchant_id
+ AND m.country = 'SG'
+WHERE (o.status &lt;&gt; 'CANCELLED' OR o.status IS NULL)  -- 修 bug 2：NULL 显式保留
+  AND o.created_at &gt;= TIMESTAMP '2026-07-01'
+  AND o.created_at &lt;  TIMESTAMP '2026-08-01'         -- 修 bug 1：半开区间
+GROUP BY o.merchant_id, m.merchant_name              -- 修 bug 4：按 ID 分组
+ORDER BY total_amount DESC;
+</code></pre>
+<p>基于上述测试数据的对比（已在 DuckDB 实测）：错误版本输出 <code>City Mart 2/400、Alpha Store 2/200</code>（Beta Shop 整行消失）；修复版本输出 <code>Beta Shop 2/500、City Mart(M5) 1/250、City Mart(M4) 1/150、Alpha Store 1/100</code>。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：找出 ≥4 个 bug 且每个都能说清"导致什么错误结果"；必须包含维表膨胀（bug 5）；主动指出 bug 2/3 需要与业务方确认语义而非自行假设</li>
+<li>3 分：找出 3-4 个 bug，修复方案正确</li>
+<li>2 分：只找出时间边界、GROUP BY 名称这类表层 bug（≤2 个），没发现 JOIN 膨胀或 LEFT JOIN 退化</li>
+<li>1 分：看不出明显问题，或"修复"引入了新的错误</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>这 5 个 bug 里，哪些会导致<strong>报错</strong>？（一个都不会——全部静默出错，这正是它们危险的原因；引出"数据正确性不能靠任务是否执行成功来验证"）</li>
+<li>维表膨胀这种 bug，除了改 SQL 还能如何防范？（数据质量监控：维表主键唯一性校验卡点；或约定维表视图只暴露 is_current 数据）</li>
+<li>如果 orders 表每天百亿行，这段修复后的 SQL 有什么性能问题？（JOIN 前过滤、分区裁剪 <code>created_at</code>——看能否顺势迁移到调优话题）</li>
+<li>什么情况下 <code>GROUP BY merchant_name</code> 反而是对的？（业务就要按品牌名汇总时——考察"bug 与否取决于需求语义"的意识）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>仅凭目测找出 1-2 个明显 bug，没有用构造测试数据进行实际验证的习惯</li>
+<li>认为 LEFT JOIN 写法本身能"保留所有订单"，未意识到 WHERE 中的右表条件使其失效</li>
+<li>修复 BETWEEN 时改成 <code>&lt;= '2026-07-31 23:59:59'</code>（仍有秒以下精度漏洞，并非彻底解决）</li>
+</ul>
+<hr /></div>
+      </details>
+    </article></section>
+<section class="dim" id="sec-TUNE"><h2>TUNE · SQL 调优</h2>
+    <article class="question" data-dim="TUNE" data-diff="L2" id="TUNE-001">
+      <h3>TUNE-001 BigQuery 慢查询诊断与改写</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge dialect">BigQuery</span><span class="badge time">25 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>背景（真实案例改编）：某业务看板每天定时执行 15 次，单次成本约 $4。监控显示该看板查询的<strong>执行耗时分布</strong>为：P75（75 分位）约 60 秒，P99（99 分位）约 84 分钟——即大多数执行一分钟内完成，但每 100 次中约有 1 次需要近一个半小时。表 <code>transactions</code> 按独立分区列 <code>dt</code>（DATE 类型，按天分区，由事件时间落库时生成）、按 <code>merchant_id</code> 聚簇；事件时间字段为 <code>created_at</code>（TIMESTAMP）。日增约 2000 万行（约 7GB），已积累多年历史（全表 TB 级）。以下是看板背后的查询：</p>
+<pre><code class="language-sql">SELECT
+  t.merchant_id,
+  m.merchant_name,
+  m.country,
+  COUNT(*) AS txn_cnt,
+  SUM(t.amount) AS total_amount
+FROM transactions t
+JOIN merchants m
+  ON t.merchant_id = m.merchant_id
+WHERE t.status = 'SUCCESS'
+  AND t.created_at &gt;= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 90 DAY)
+  AND LOWER(m.merchant_name) LIKE '%global%'
+GROUP BY t.merchant_id, m.merchant_name, m.country;
+</code></pre>
+<p>问题：1) 找出这个查询的所有性能/成本问题；2) 给出改写后的 SQL；3) 估算改写后的扫描量变化。</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>问题清单（至少应答出前 4 条）：</p>
+<ol>
+<li><strong>分区裁剪失效</strong>：过滤条件打在 <code>created_at</code> 上，而分区列是 <code>dt</code>——对非分区列的过滤完全无法触发分区裁剪，全表（多年 TB 级）被扫描。修复：改用分区列过滤 <code>dt &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 90 DAY)</code>。长尾现象（P75 60s vs P99 84 分钟）由此解释：每次执行都扫描远超所需的数据量，查询对 slot 资源争抢高度敏感，高峰期时延被成倍放大——长尾是症状，扫描量失控是病根。</li>
+<li><strong>JOIN 前未过滤</strong>：<code>status='SUCCESS'</code> 的过滤、90 天窗口应在 JOIN 前完成，减少 shuffle 数据量。</li>
+<li><strong>维度表过滤发生在 JOIN 之后</strong>：<code>LOWER(m.merchant_name) LIKE '%global%'</code> 前置通配符无法利用任何索引/聚簇，且应先对 <code>merchants</code> 做小表过滤再 JOIN（小表过滤后大概率可走 broadcast join）。</li>
+<li><strong>扫描量与查询意图不匹配</strong>：从单次成本反推实际计费扫描量——$3.95 ÷ $6.25/TiB ≈ 0.63 TiB（约 650GB）；而一个 90 天窗口、只取少数几列的查询，合理扫描量应远小于此（90 天 × 7GB ≈ 630GB 全行，列裁剪后仅数十 GB）。实际扫描量比列裁剪后的合理值高出一个数量级，说明裁剪未生效；应引导业务方使用聚合表（DWS 层）而非直接查询明细表。</li>
+<li>加分项：<code>GROUP BY t.merchant_id, m.merchant_name, m.country</code> 中后两列函数依赖于 merchant_id，可先按 merchant_id 聚合再 JOIN 维度表获取名称，进一步减少 JOIN 输入。</li>
+</ol>
+<p>改写参考：</p>
+<pre><code class="language-sql">WITH succ AS (
+  SELECT merchant_id, amount
+  FROM transactions
+  WHERE dt &gt;= DATE_SUB(CURRENT_DATE(), INTERVAL 90 DAY)  -- 用分区列过滤，触发分区裁剪
+    AND status = 'SUCCESS'
+),
+agg AS (
+  SELECT merchant_id, COUNT(*) AS txn_cnt, SUM(amount) AS total_amount
+  FROM succ
+  GROUP BY merchant_id
+),
+m_filtered AS (
+  SELECT merchant_id, merchant_name, country
+  FROM merchants
+  WHERE LOWER(merchant_name) LIKE '%global%'
+)
+SELECT a.merchant_id, m.merchant_name, m.country, a.txn_cnt, a.total_amount
+FROM agg a
+JOIN m_filtered m USING (merchant_id);
+</code></pre>
+<p>扫描量估算：改写前按案例实际扣费反推约 650GB/次（分区裁剪失效扫全表，靠列裁剪计费）；改写后分区裁剪生效，90 天窗口加列裁剪约数十 GB/次，成本下降约一个数量级；若进一步沉淀为 DWS 日聚合表，看板查询扫描量可降至 MB 级，成本再降 2-3 个数量级。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：发现分区裁剪失效（本题核心考点）+ JOIN 前过滤 + 能给出量化扫描量估算 + 主动提出"此类看板查询不应直接查询明细表，应有 DWS 聚合层"</li>
+<li>3 分：发现 2-3 个问题并改写正确，但没有量化意识</li>
+<li>2 分：仅泛泛提及"加过滤条件""减少 JOIN 数据量"，未发现分区问题</li>
+<li>1 分：建议"加索引"或"升级 slot"，说明不理解列式 MPP 引擎</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>BigQuery 里如何验证分区裁剪是否生效？（dry run 看 bytes processed / execution details）</li>
+<li>聚簇（clustering）在这个查询里起什么作用？什么情况下聚簇无效？（小分区、高基数列过滤之外的场景）</li>
+<li>如果业务坚持要查明细，如何控制成本？（自定义配额、billed bytes 上限、物化聚合 + 下钻分离）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>认为"WHERE 中包含时间条件即一定会发生裁剪" → 未注意到过滤的列（created_at）并不是分区列（dt）</li>
+<li>把 LIKE 前置通配符当成主要瓶颈（它是问题但不是成本主因）</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="TUNE" data-diff="L3" id="TUNE-002">
+      <h3>TUNE-002 Hive/Spark 数据倾斜排查与治理</h3>
+      <div class="badges"><span class="badge diff">L3</span><span class="badge level">高级 / Staff</span><span class="badge dialect">Hive / Spark SQL</span><span class="badge time">25 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>大促期间，一个 Hive 销售汇总任务平时 40 分钟跑完，大促当天跑了 6 小时未完成。YARN UI 显示：200 个 reducer 中 199 个已完成，最后 1 个 reducer 已处理数据量是其他 reducer 平均值的 300 倍，且还在持续增长。任务核心 SQL 如下（<code>orders</code> 大促当天 50 亿行，<code>dim_shop</code> 百万级）：</p>
+<pre><code class="language-sql">SELECT s.shop_name, o.channel, SUM(o.amount) AS gmv
+FROM orders o
+JOIN dim_shop s ON o.shop_id = s.shop_id
+WHERE o.dt = '2026-08-18'
+GROUP BY s.shop_name, o.channel;
+</code></pre>
+<p>问题：1) 根因是什么？2) 给出至少两种解决方案并说明各自适用条件与代价；3) 如何在上线前预判此类倾斜？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>根因：JOIN key 或 GROUP BY key 倾斜——大促当天头部商家（或 NULL/异常 shop_id）单 key 数据量占比极高，按 key hash 分发后单个 reducer 承担海量数据。YARN UI 的"199/200 完成 + 单 reducer 数据量 300 倍"是典型倾斜指纹。答题时还需区分倾斜发生在 JOIN 阶段还是 GROUP BY 阶段（观察 DAG 中停滞在哪个 stage），因为二者治理手段不同。对本题而言：<code>dim_shop</code> 仅百万级、可整体广播，即使 JOIN 侧有倾斜也能被 map join 彻底消除；真正无法靠广播解决、构成长尾瓶颈的是 GROUP BY 阶段头部商家的热点 key。</p>
+<p>解决方案（至少答出 2 种，4 分要求答出 3 种以上并讲清代价）：</p>
+<ol>
+<li><strong>Map-side 聚合 + 两阶段聚合</strong>（治 GROUP BY 倾斜）：开启 <code>hive.map.aggr=true</code>，或手动两阶段——第一阶段 <code>GROUP BY shop_id, channel, salt</code> 预聚合，第二阶段去 salt 聚合。代价：多一轮 shuffle，但倾斜 key 被 salt 打散。</li>
+<li><strong>Salting（加盐）</strong>：给热点 key 拼随机后缀 <code>CONCAT(shop_id, '_', CAST(RAND()*N AS INT))</code>，打散到 N 个 reducer 聚合后再二次聚合。适用：少数极端热点 key。代价：需要知道热点 key 或全量加盐（全量加盐增加二次聚合成本）。</li>
+<li><strong>Map join / Broadcast join</strong>（治 JOIN 倾斜）：<code>dim_shop</code> 百万级可广播，<code>/*+ MAPJOIN(s) */</code> 或 Spark <code>broadcast(s)</code>，消除 reducer 端 JOIN 倾斜。代价：小表内存占用；对本题 GROUP BY 阶段倾斜无效——能区分这一点是关键。</li>
+<li><strong>热点 key 分离处理</strong>：把热点 key（如 shop_id IS NULL 或 Top10 商家）拆出来单独处理再 UNION ALL。代价：代码复杂、需维护热点名单。</li>
+<li><strong>Spark 自适应</strong>：<code>spark.sql.adaptive.skewJoin.enabled=true</code> 自动拆分倾斜分区。代价：依赖 AQE 版本，且只对 join 倾斜生效。</li>
+</ol>
+<p>预判手段：上线前对小样本 <code>GROUP BY key</code> 统计 key 分布（如 <code>SELECT shop_id, COUNT(*) ... ORDER BY 2 DESC LIMIT 100</code> 看 Top key 占比）；数据画像常态化监控；大促等特殊日期提前做压测。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：准确区分 JOIN 倾斜与 GROUP BY 倾斜（能指出 map join 治不了本题 GROUP BY 倾斜）；给出 ≥3 种方案并讲清代价；预判手段具体可落地</li>
+<li>3 分：给出 salting + map join 两种正确方案，但未区分阶段</li>
+<li>2 分：只知道"加 reducer 数量"（错误认知：加 reducer 不解决单 key 倾斜）或只说出一种方案</li>
+<li>1 分：认为"加内存/加资源"能解决倾斜</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>为什么增加 reducer 数量不能解决单 key 倾斜？（同一 key 永远 hash 到同一 reducer）</li>
+<li>salt 的 N 怎么选？（热点 key 数据量 / 单 reducer 可处理量；过大增加二次聚合开销）</li>
+<li>如果倾斜 key 是 NULL（脏数据），最优解是什么？（过滤或随机化 NULL key，从源头治理优先于事后调优手段）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>把 <code>dim_shop</code> 广播当作通用解决方案 —— 本题瓶颈在 GROUP BY 阶段</li>
+<li>建议 <code>set hive.exec.reducers.max</code> 调大 —— 对单 key 倾斜无效</li>
+</ul>
+<hr /></div>
+      </details>
+    </article></section>
+<section class="dim" id="sec-ENG"><h2>ENG · 底层引擎排查</h2>
+    <article class="question" data-dim="ENG" data-diff="L2" id="ENG-001">
+      <h3>ENG-001 Flink 作业吞吐骤降与反压</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge time">20 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>一个 Kafka → Flink → Kafka 的实时作业（并行度 20，链路：Source → keyBy → 5 分钟滚动窗口聚合 → Sink），凌晨 3 点报警：输出吞吐从 5 万条/秒降到 8 千条/秒。Flink Web UI 显示：</p>
+<ul>
+<li>窗口算子的部分 subtask 的 Back Pressure 状态为 HIGH，Source 的 Back Pressure 也是 HIGH</li>
+<li><code>busyTimeMsPerSecond</code>：窗口算子某 3 个 subtask 接近 1000ms，其余 subtask 约 200ms</li>
+<li>Checkpoint 间隔 3 分钟，最近几次 Checkpoint duration 从 40s 涨到 5 分钟，有一次失败</li>
+<li>Kafka 消费 lag 持续增长</li>
+</ul>
+<p>问题：1) 你的排查步骤是什么？2) 最可能的根因是什么？3) 止血与根治手段分别是什么？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案（排查路径）</strong></p>
+<p>第一步：<strong>区分反压源与受害算子</strong>。反压会向上游传导，Source 显示 HIGH 不代表 Source 有问题——反压的根源是链路中自身处理缓慢的最下游算子。查看 Back Pressure 标签页中 outPoolUsage 高而 inPoolUsage 低的算子才是源头；结合 <code>busyTimeMsPerSecond</code>，窗口算子的 3 个 subtask 接近 100% busy 而其他只有 20% → <strong>负载严重不均，疑似 keyBy 后数据倾斜</strong>。</p>
+<p>第二步：<strong>验证倾斜假设</strong>。</p>
+<ul>
+<li>查看窗口算子各 subtask 的 numRecordsIn/Out：若 3 个 subtask 的记录数远超其他 → 可以确认 key 倾斜</li>
+<li>取 Kafka 数据样本统计 key 分布，确认是否存在热点 key（如凌晨批量任务/爬虫流量集中到某个 merchant_id）</li>
+</ul>
+<p>第三步：<strong>排除其他候选根因</strong>（4 分候选人应主动排除）：</p>
+<ul>
+<li>GC：查看 TaskManager GC 日志/指标，长时间 Full GC 也会导致 busy 高（但通常表现为所有 subtask 一起慢，与"只有 3 个"不符）</li>
+<li>外部依赖：本题 Sink 为 Kafka，作为瓶颈的概率相对较低（但 broker 限流、分区数不足、磁盘 IO 也可能成为 Sink 侧瓶颈，不能完全排除）；若 Sink 是数据库则需优先查看下游 RT</li>
+<li>状态后端：RocksDB 读写放大、磁盘 IO 达到饱和（查看磁盘 util）</li>
+<li>Checkpoint 变长是<strong>结果不是原因</strong>：反压导致 barrier 对齐时间变长，alignment duration 上升 → checkpoint 变慢甚至超时</li>
+</ul>
+<p>根因结论：凌晨某热点 key 流量突增，keyBy 后 3 个并行实例负载达到饱和，形成反压向上游传导。</p>
+<p><strong>止血</strong>：临时提升窗口算子并行度（有限缓解，热点 key 仍在单实例）；或重启作业从最新 checkpoint 恢复，清除可能的临时性异常状态以争取时间——但 Kafka 积压仍在，重启对倾斜根因无效，不能当作修复手段。</p>
+<p><strong>根治</strong>：</p>
+<ol>
+<li>热点 key 拆分：<code>keyBy(hash(key) % N)</code> 或两阶段聚合（先局部聚合再全局聚合）</li>
+<li>窗口前预聚合，降低进入窗口的数据量</li>
+<li>若倾斜是常态，评估改用 <code>rebalance()</code> + 在 key 内做细粒度子键</li>
+<li>建立 key 分布监控，提前发现倾斜趋势</li>
+</ol>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：能明确说出"反压向上游传导，Source HIGH 不代表 Source 慢"；通过 busyTime/记录数分布定位倾斜；主动排除 GC/状态后端等干扰项；区分止血与根治；能解释 checkpoint 变长是反压的结果</li>
+<li>3 分：定位到倾斜，但排查路径顺序混乱，或未解释 Source 反压现象</li>
+<li>2 分：知道"可能是倾斜或资源不足"，但说不出如何用 UI 指标验证</li>
+<li>1 分：直接说"加并行度/加资源"，无定位过程</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>为什么提升并行度只能"有限缓解"单 key 热点？（同一 key 仍路由到同一 subtask）</li>
+<li>如果 busyTime 高的是所有 subtask 且伴随 Full GC，你的结论会变成什么？（内存/状态过大 → 调 heap、RocksDB、查状态泄漏如未设 TTL）</li>
+<li>Unaligned checkpoint 能解决这里的 checkpoint 超时吗？（能缓解 barrier 对齐阻塞，但不解决反压根因——考察手段与根因的对应关系）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>看到 Source 反压 HIGH 就去查 Kafka Source 配置</li>
+<li>把 checkpoint duration 变长当作独立问题单独处理</li>
+<li>将重启视为修复手段，认为重启即修复</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="ENG" data-diff="L2/L3" id="ENG-002">
+      <h3>ENG-002 Checkpoint 持续超时</h3>
+      <div class="badges"><span class="badge diff">L2/L3</span><span class="badge level">高级</span><span class="badge time">20 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>某 Exactly-Once 实时链路（Kafka Source → 多个 keyBy 窗口算子 → Kafka Sink 两阶段提交），最近一周 Checkpoint 成功率从 100% 降到 60%，失败原因均为 <code>Checkpoint expired before completing</code>（超时，当前 timeout 10 分钟）。同步观察到：成功完成的 Checkpoint 里 <code>Alignment Duration</code> 占整体时长的 80%，<code>Buffered During Alignment</code> 达数 GB；作业吞吐同期增长了约 40%（业务增长）；状态大小从 20GB 涨到 55GB（增量 checkpoint，RocksDB）。</p>
+<p>问题：1) 分析 checkpoint 超时的根因；2) 一种观点认为"将 timeout 调至 30 分钟即可"，请评估该观点；3) 给出系统性的修复方案。</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>根因分析（要求候选人拆解 checkpoint 耗时构成：同步阶段 barrier 对齐 + 异步阶段状态快照上传）：</p>
+<ol>
+<li><strong>Barrier 对齐慢是主因</strong>（Alignment Duration 占 80%）：吞吐增长 40% 后，部分算子处理能力不足形成反压，barrier 随数据流排队，快通道的 barrier 到达后需等待慢通道 → 对齐时间延长。<code>Buffered During Alignment</code> 数 GB 说明对齐期间大量数据被缓冲，进一步加剧内存/GC 压力，恶性循环。</li>
+<li><strong>状态增长是次因但会恶化</strong>：状态 20GB→55GB，RocksDB 增量快照上传量增大，异步阶段变长；若状态增长来自未设 TTL 的窗口/join 状态泄漏，则必须根治。</li>
+<li>吞吐增长 + 反压 + 对齐慢 + 状态涨 → 典型"作业容量到达瓶颈"的复合症状。</li>
+</ol>
+<p>"调大 timeout 到 30 分钟"：不同意作为修复手段。超时只是 checkpoint 慢的<strong>症状</strong>；调大 timeout 掩盖问题，且 Exactly-Once 语义下 Kafka Sink 的事务要 checkpoint 完成才正式提交 → checkpoint 周期变长 = 下游数据可见延迟变长 + 故障恢复时需要重放的数据变多（恢复时间变长）。正确做法是解决对齐慢与状态增长问题本身；调大 timeout 只能作为配套的容错保障，甚至可以不做调整。</p>
+<p>系统性修复：</p>
+<ol>
+<li><strong>消除反压/扩容</strong>：找到慢算子（同 ENG-001 方法），倾斜则治理倾斜，容量不足则提升并行度——这是解决对齐慢的根本措施。</li>
+<li><strong>Unaligned Checkpoint</strong>：开启后 barrier 可越过缓冲数据而不必等待对齐，对齐时间趋近于 0，适合反压无法立即消除的过渡期。代价：checkpoint 体积变大（需保存 in-flight 数据），恢复略慢。</li>
+<li><strong>状态治理</strong>：审计状态 TTL（窗口、join、去重状态）；确认增量 checkpoint 已开启；评估 RocksDB 调优（block cache、write buffer）；大状态考虑本地磁盘扩容。</li>
+<li><strong>参数配套</strong>：<code>minPauseBetweenCheckpoints</code> 避免 checkpoint 排队；合理调大 timeout 作为容错保障而非修复手段；评估 checkpoint 间隔/timeout 与 sink 事务超时的匹配（broker 侧 transaction.max.timeout.ms 默认 15 分钟，producer 的 transaction.timeout.ms 不能超过它；需保证事务超时大于 checkpoint 间隔 + timeout，否则事务先于 checkpoint 完成被 abort——答出这一点可作为 4 分评分依据）。</li>
+</ol>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：拆解"对齐阶段 vs 快照阶段"定位主因；明确反对"调 timeout 即修复"并说明下游可见延迟/恢复时间变长的理由；给出扩容/unaligned checkpoint/状态治理的分层方案；提到 Kafka 事务超时与 checkpoint 周期的匹配</li>
+<li>3 分：正确定位对齐慢与状态增长，方案合理但缺细节（如未说明 unaligned checkpoint 的代价）</li>
+<li>2 分：罗列"调大 timeout、加资源、开 unaligned"但无根因分析</li>
+<li>1 分：认为调大 timeout 即可解决问题</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>Exactly-Once 链路里 checkpoint 失败 60% 时，下游消费者看到什么现象？（数据延迟抖动、长时间无新可见数据——因为事务只在 checkpoint 完成时提交；read_committed 消费者不会看到脏数据）</li>
+<li>两阶段提交的 sink 在作业 failover 后如何处理"预提交但未提交"的事务？（恢复时 abort 悬挂事务，重新消费 checkpoint 后的数据重放——呼应 exactly-once 语义闭环）</li>
+<li>状态从 20GB 涨到 55GB，如何判断是业务自然增长还是状态泄漏？（对比 key 基数增长曲线、审计 TTL 配置、检查 RocksDB SST 文件增长）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>仅提出"调大 timeout"而无进一步分析</li>
+<li>认为 unaligned checkpoint 就是"取消 barrier 对齐"、会破坏一致性（实际上它只是让 barrier 越过缓冲的 in-flight 数据，一致性语义不变）</li>
+<li>认为 checkpoint 失败会导致数据重复（实际上链路仍保持 exactly-once，只是恢复点回退）</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="ENG" data-diff="L2" id="ENG-003">
+      <h3>ENG-003 Hadoop/YARN 任务失败与小文件治理</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge time">20 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>数据平台同时收到两个告警：</p>
+<p>告警 A：一个每日运行的 Hive INSERT 任务今天失败，日志关键行：</p>
+<pre><code>Container [pid=...] is running 2358784B beyond the 'PHYSICAL' memory limit.
+Current usage: 4.3 GB of 4 GB physical memory used; 6.1 GB of 8.4 GB virtual memory used.
+Killing container.
+FAILED: Execution Error, return code 2 from org.apache.hadoop.hive.ql.exec.mr.MapRedTask
+</code></pre>
+<p>告警 B：NameNode RPC 队列时间本周上涨 3 倍，监控显示集群文件数（blocks）本月从 8 千万涨到 1.3 亿，增速异常。</p>
+<p>问题：1) 告警 A 的直接原因和排查修复路径？2) 告警 B 说明什么问题，这两个告警可能有关联吗？3) 小文件问题的系统性治理方案？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>告警 A 分析：</p>
+<ul>
+<li>直接原因：<strong>Container 物理内存超 4GB 被 NodeManager kill</strong>。这是任务内存不足，不是 heap OOM（heap OOM 的日志是 <code>java.lang.OutOfMemoryError</code>）——区分"被 YARN kill"与"JVM OOM"是基础能力要求。4.3GB &gt; 4GB physical 说明 container 实际用量超配额，常见于：mapper/reducer 处理的数据量突增（上游分区数据倾斜或数据量增长）、单个 map 读取的文件块异常大（如读了一个大压缩文件不可切分，gzip 格式！）、堆外内存增长（native 库、排序缓冲区）。</li>
+<li>排查路径：确认是哪个 task type（map/reduce）被杀、检查该 task 输入分片大小与记录数分布 → 确认倾斜或输入格式问题 → 检查上游当日数据量是否异常。</li>
+<li>修复：临时——调大 <code>mapreduce.map.memory.mb</code> / <code>reduce.memory.mb</code> 并等比调 <code>java.opts</code>（heap ≈ 0.8 × container）；根治——解决输入倾斜/格式问题（gzip 不可切分导致单 map 处理整个大文件是经典问题，改 LZO/Snappy + 切分或上游重落地）。</li>
+</ul>
+<p>告警 B 分析：</p>
+<ul>
+<li>文件数激增 60%+ 且 RPC 变慢 → <strong>小文件问题</strong>：每个文件/block 约占 NameNode 150 字节元数据内存，1.3 亿 block 意味着约 19.5GB（1.3 亿 × 150B）元数据常驻内存，加上每次 RPC 操作的元数据锁开销，NameNode 内存与 RPC 压力同步上升。</li>
+<li>常见来源：高频调度的小批量 INSERT（如每分钟一次的小任务）、动态分区 INSERT 产生"分区数 × reducer 数"个文件、reduce 数设置过大、流式写入（Flume/Spark Streaming/Flink）未设置滚动合并。</li>
+<li>关联性：很可能有关联——告警 A 的 INSERT 任务若以高频率小批量写入，本身就是小文件的来源之一；反过来，小文件多 → map 数急剧增长（每个文件至少一个 map）→ 单任务 container 数激增、调度压力增大。注意这条链路解释的是集群整体不稳定，而非告警 A 的内存超限本身——告警 A 的直接原因仍是单 container 内存超配额。候选人能主动建立这个关联是加分项。</li>
+</ul>
+<p>系统性治理：</p>
+<ol>
+<li><strong>源头</strong>：合并写入（调大调度批次、INSERT 前 <code>distribute by</code> 控制文件数、Flink/Streaming 侧设置 checkpoint/滚动间隔与 bulk 格式 Parquet/ORC）</li>
+<li><strong>存量</strong>：定期合并任务（<code>CONCATENATE</code>（ORC）、或 <code>INSERT OVERWRITE ... SELECT *</code> 重写小分区）、HDFS Archive（HAR）归档冷数据</li>
+<li><strong>机制</strong>：小文件数监控告警（按库/表统计平均文件大小）、写入侧准入规范（单次写入文件数上限）、Hive 参数 <code>hive.merge.mapfiles</code> / <code>hive.merge.tezfiles</code> 等自动合并</li>
+</ol>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：区分 YARN kill 与 JVM OOM；指出 gzip 不可切分这类经典根因；建立两个告警的关联；治理方案覆盖源头/存量/机制三层</li>
+<li>3 分：A、B 各自分析正确，治理方案合理但缺"源头"层</li>
+<li>2 分：A 只知道调内存，B 只知道"合并小文件"，无机制化思考</li>
+<li>1 分：认为告警 A 是"集群资源不足加机器"，B 未能说明 NameNode 元数据内存模型</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>为什么 <code>4.3GB of 4GB physical</code> 但 virtual 用了 6.1GB 却没超限？（virtual memory 检查默认系数 2.1，且通常重点看 physical；可进一步讨论 <code>yarn.nodemanager.vmem-check-enabled</code>）</li>
+<li>container 内存与 JVM heap 的关系？（heap 通过 java.opts 设置，须小于 container 物理内存预留堆外空间，常见 0.8 倍；不匹配会导致"heap 没 OOM 但 container 被杀"）</li>
+<li>动态分区 INSERT 怎么控制文件数？（<code>distribute by</code> 分区列、合并参数、控制 reducer 数）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>把 <code>return code 2</code> 当根因（它只是 Hive 客户端的笼统退出码）</li>
+<li>对小文件只提"合并"，不提写入源头与监控机制</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="ENG" data-diff="L2" id="ENG-004">
+      <h3>ENG-004 HDFS 写入一致性与下游可见性</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge time">20 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>一个 Spark 任务通过 <code>INSERT INTO TABLE sales PARTITION(dt='2026-08-28')</code> 向 Hive 分区表 <code>sales</code> 的当日分区追加写入数据（数据文件落到 HDFS 分区目录，完成后向 Hive Metastore 注册分区）。执行中途 2 个 executor 宕机、对应 stage 重试，任务最终显示成功。但下游报了两个问题：</p>
+<ol>
+<li>该分区出现重复记录（同一批 key 出现两次）</li>
+<li>调度系统在任务还没写完时就判定分区"就绪"，提前触发了下游任务，下游读到不完整数据</li>
+</ol>
+<p>问题：1) 两个问题的根因分别是什么？2) 从写入机制和调度流程上分别怎么修复？3) HDFS 的哪些语义保证了这套机制可行？</p>
+<blockquote>
+<p>提示：候选人应注意到当前写入方式是追加（INSERT INTO）而非覆写（INSERT OVERWRITE），这与幂等修复方案直接相关。</p>
+</blockquote></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>根因分析（第 1 问）：</p>
+<ol>
+<li><strong>重复记录——提交协议与重试/推测执行的交互</strong>。Spark 写 Hive/HDFS 的默认流程：各 task 先写 <code>_temporary</code> staging 目录，再由 commit 流程把文件 rename 到最终位置（FileOutputCommitter v1：task commit 把输出 rename 到 staging，job commit 再逐个 rename 到最终目录；v2：task commit 直接 rename 到最终目录）。重复数据的典型来源有二：a) 推测执行（speculation）开启时，同一 task 的两个 attempt 可能先后完成并各自提交输出；b) job/stage 在部分 task 已提交后失败重跑，重跑的 task 再次写入——v2 因提交点更早（task 级即落最终目录），这类窗口比 v1 更大。v1 的典型问题则是 driver 在 job commit 中途宕机留下部分提交的分区（表现为数据不完整而非重复）。题干中"executor 宕机 + stage 重试、任务最终成功"正是这类窗口的典型触发路径。</li>
+<li><strong>提前就绪——误将"目录非空"作为就绪信号</strong>。写入过程中最终目录（或 staging 目录）里已经有文件，调度系统如果只看"目录存在/有文件"就会误判。数据就绪没有原子边界，必须依赖<strong>显式就绪信号</strong>：Hive 表应看 metastore 分区注册事件，文件目录应看 <code>_SUCCESS</code>/DONE marker 文件（job commit 的最后一步才生成），调度依赖绑定到这些信号上。</li>
+</ol>
+<p>修复方案（第 2 问）：</p>
+<ol>
+<li>写入幂等化：用 <code>INSERT OVERWRITE PARTITION</code>（覆写语义，重跑安全）而非追加；或写入版本化目录再由调度原子切换</li>
+<li>提交协议选择：理解 v1/v2 的差异与各自失败窗口；对一致性要求高的链路用 v1 或 staging + 显式提交（S3A 场景还要考虑 rename 非原子，用 committer 插件——能延伸至对象存储场景可作为加分项）</li>
+<li>就绪信号：下游依赖 <code>_SUCCESS</code> 文件 / Hive 分区就绪事件 / 调度系统的数据质量卡点，禁止按时间猜测或看目录非空</li>
+</ol>
+<p>HDFS 语义基础（第 3 问）：<strong>文件关闭后不可变 + rename 是原子操作（NameNode 单次元数据变更）</strong>——这两点是 staging-commit 模式成立的根基，也是批式系统的一致性边界：要么看到完整文件，要么看不到。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：两个问题根因都定位准确（提交协议窗口 + 就绪信号缺失）；能讲清 v1/v2 差异；能落实到 HDFS"不可变文件 + 原子 rename"的语义根基；修复方案含幂等覆写与就绪信号两层</li>
+<li>3 分：根因定位正确，修复方案合理，但说不清 committer 版本差异或 rename 原子性的作用</li>
+<li>2 分：只答出"重试导致重复"，对提前就绪问题建议"下游等几分钟"</li>
+<li>1 分：认为"任务显示成功数据就一定对"，无任何写入协议概念</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>HDFS 为什么不适合多 writer 并发写同一个文件？（lease 单写者机制；client 持租约期间宕机 → lease recovery）</li>
+<li>读者读一个正在被 append 的文件会看到什么？（可能看到不完整的最后一个 block；hflush/hsync 与可见长度的区别）</li>
+<li>对比流式链路：HDFS 靠"文件关闭 + 原子 rename"获得一致性边界，Kafka→Flink→Kafka 链路靠什么获得等价边界？（checkpoint barrier + Sink 两阶段提交——能够贯通批式与流式系统一致性设计者可评 4 分）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>"任务成功 = 数据正确"，未能考虑提交协议的失败窗口</li>
+<li>对就绪问题建议"sleep 10 分钟再调度"</li>
+<li>不了解 rename 原子性，无法提出 staging 模式，建议"下游自行去重兜底"（去重可作为兜底手段，但不应作为主方案）</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="ENG" data-diff="L3" id="ENG-005">
+      <h3>ENG-005 NameNode HA 脑裂（Split-Brain）</h3>
+      <div class="badges"><span class="badge diff">L3</span><span class="badge level">高级 / Staff</span><span class="badge time">20 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>生产 HDFS 集群配置了 NameNode HA（Active/Standby + ZKFC + QJM 共享 edits）。凌晨 Active NN 所在机器发生一次约 30 秒的 Full GC，随后出现以下现象：</p>
+<ul>
+<li>客户端大量写入报错：<code>Operation category WRITE is not supported in state standby</code></li>
+<li>运维查看两台 NN 的 Web UI，发现<strong>有一段时间两台都显示 Active</strong></li>
+<li>几分钟后集群自行恢复，事后检查 edits 没有发生数据分裂</li>
+</ul>
+<p>问题：1) 按时间线还原这次故障的完整过程；2) 既然有 ZKFC 选主，为什么还会出现"双 Active"？3) 为什么脑裂期间 edits 通常不会真的分裂？fencing 在这里起什么作用，如果没配 fencing 会怎样？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>时间线还原：</p>
+<ol>
+<li>Active NN 发生 30s Full GC → ZKFC 与 NN 同机（或监控 NN 健康），GC 停顿期间 NN 无法响应、ZKFC 也无法维持 ZK 会话心跳</li>
+<li>ZK 会话超时（默认通常 10-30s 量级）→ ZK 上的 Active 临时节点（ActiveStandbyElector 锁）被删除</li>
+<li>Standby 侧的 ZKFC 抢到锁 → 对旧 Active 执行 fencing（阻止其继续写入），随后将 Standby 提升为新 Active → 新 Active 开始服务</li>
+<li>旧 NN 的 GC 结束，恢复响应——若 fencing 未能即时终止它（fencing 脚本执行需要时间，或仅作尽力而为的尝试），它<strong>尚未感知</strong>自己已被解除 Active 角色，短暂继续以 Active 身份服务 → 出现"双 Active"窗口</li>
+<li>旧 ZKFC 恢复后发现锁已丢失 → 将旧 NN 降级为 Standby；此后客户端配置（failover proxy）按新状态路由。客户端报 <code>...state standby</code> 错，正是请求被路由到了已被降级的旧 Active 上</li>
+</ol>
+<p>为什么有选主还会出现双 Active：<strong>选主决定的是"谁应该担任 Active"，但角色撤销消息传递到旧 Active 需要时间</strong>——GC/网络分区期间旧 Active 无法被通知，这段窗口内两个 NN 都自认为 Active。这是分布式系统的本质问题（无法区分"对方已宕机"与"对方运行缓慢或网络中断"），并非配置错误。</p>
+<p>为什么 edits 通常不会分裂——<strong>双层防线</strong>：</p>
+<ol>
+<li><strong>第一层：fencing（隔离）</strong>。切换前 ZKFC 对旧 Active 执行 fencing（sshfence 终止进程 / shell 脚本切断网络或电源），确保旧 Active 停止服务。fencing 必须在确认旧 Active 已停止或隔离后才完成切换。</li>
+<li><strong>第二层：QJM epoch（最后防线，也是本题核心考点）</strong>。即使 fencing 失败/未配，QJM 的 JournalNode 上每次 failover 都会推进一个递增的 epoch number（写 edits 的"任期号"）。旧 Active 持有的 epoch 小于新 Active 上任时写入的新 epoch → JournalNode <strong>拒绝旧 Active 的所有写请求</strong>。也就是说：<strong>即使控制面脑裂（两个 Active），存储面也只承认一个写者</strong>——这是 edits 不分裂的根本原因。</li>
+</ol>
+<p>没配 fencing 会怎样：切换将依赖 QJM epoch 作为最后保障，旧 Active 的写会被 JournalNode 拒绝（其携带的 epoch 低于 JournalNode 已 promise 的新 epoch，写请求直接报错）→ 写失败但数据不分裂，看似安全；但风险在于：a) 依赖所有写路径都经过 QJM，任何绕过（如直接本地 edits、第二命名空间）都会使该保护机制失效；b) 旧 Active 仍可服务<strong>读请求</strong>（其内存中的 namespace 开始落后）→ 客户端读到脏元数据；c) 如果共享存储不是 QJM 而是 NFS 单点模式，epoch 机制不存在，脑裂将直接导致 edits 分裂。生产环境 fencing 必须配置且要可靠。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：时间线还原准确（GC → 会话超时 → 切换 → 旧 Active 不知情的窗口期）；明确说明"选主≠即时角色撤销"的分布式本质；讲清 fencing 与 QJM epoch 双层防线且知道 epoch 是根本保障；能分析无 fencing 的残余风险（脏读、非 QJM 场景）</li>
+<li>3 分：时间线正确，知道 fencing，但说不清 QJM epoch 机制</li>
+<li>2 分：知道"GC 导致误判切换"，但认为双 Active 就会导致数据分裂（不了解存储层防线）</li>
+<li>1 分：认为"有 ZKFC/HA 就不会脑裂"（属于重大认知错误）</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>Zookeeper 自己会脑裂吗？（不会——ZK 是 CP：少数派无法形成 quorum 就不提供写服务，宁可不可用也不分裂；可延伸到 ZK 集群节点数为什么用奇数）</li>
+<li>客户端怎么知道该连哪个 NN？（ConfiguredFailoverProxyProvider + nameservice 逻辑名；故障期间客户端重试与报错的关系）</li>
+<li>怎么预防此类故障重演？（监控 GC 停顿与 failover 频率、ZK session timeout 与 GC 调优、fencing 可靠性测试、避免把 ZKFC 与被监控 NN 的健康检查做成单点）</li>
+<li>这次故障期间客户端的写入是丢失了还是会重试成功？（failover proxy 自动重试到新 Active；若请求恰好落在 fencing 窗口内则报错，需上层重试——考察对客户端语义的理解）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>认为 HA 选主后不可能双 Active</li>
+<li>把脑裂完全归因于"网络问题"，未考虑 GC 停顿这一因素</li>
+<li>认为双 Active 必然数据分裂（不了解 QJM epoch）或必然安全（不了解 fencing 缺失时的脏读风险）</li>
+</ul>
+<hr /></div>
+      </details>
+    </article></section>
+<section class="dim" id="sec-MET"><h2>MET · 指标与指标层设计</h2>
+    <article class="question" data-dim="MET" data-diff="L2" id="MET-001">
+      <h3>MET-001 指标口径冲突治理（真实案例改编）</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级 / Staff（追问深度不同）</span><span class="badge time">25 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>公司内部出现一个典型问题：支付团队（PA）和商务团队各自定义了指标"卡授权率（card auth rate）"，两边数据源和计算逻辑不同——PA 用 <code>auth_attempts</code> 表按 <code>status='APPROVED' / COUNT(*)</code> 计算，商务团队用 <code>transactions</code> 表按 <code>sum(case when is_approved then 1 end)/count(*)</code> 计算，且商务口径包含了 PA 口径中排除的"重试交易"。同一个指标在两个看板上数字相差 8 个百分点，管理层会议上双方数据无法对齐。</p>
+<p>问题：1) 这个问题的根因是什么（而非单纯的个人计算错误）？2) 设计一套机制保证此类问题不再发生，要求覆盖：指标如何定义、如何注册、如何被消费、冲突如何仲裁；3) 这套机制在你们现有的数仓分层（ODS/DWD/DWS/ADS + 语义层）中应归属于哪一层？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>根因（期望候选人上升到机制层面）：缺少<strong>单一事实来源（SSOT）的指标定义层</strong>与<strong>指标注册/认证机制</strong>；指标定义散落在各团队的 SQL/Looker 模型里，定义权没有归属，消费端绕过了统一语义层直接对明细/ETL 表建模。本质是治理问题，不是计算问题。</p>
+<p>机制设计（核心答案要点）：</p>
+<ol>
+<li><strong>指标分解方法论</strong>：指标 = 原子指标 + 统计周期 + 修饰词（维度限定）。例：原子指标"授权成功笔数"（度量：auth_attempts 中 status='APPROVED' 的记录数，口径在此一次性定义含/不含重试）；派生指标"卡授权率 = 授权成功笔数 / 授权总笔数"。业务口径分歧（是否计入重试交易）必须在原子指标定义时显式记录，而不是隐式隐藏在 SQL 中。</li>
+<li><strong>指标字典/注册中心</strong>：所有对外指标必须注册，包含 owner、业务定义、技术口径（SQL/语义层表达式）、数据源、刷新粒度、变更记录。注册需评审（数据团队 + 业务 owner 双签）。</li>
+<li><strong>认证与分级</strong>：指标分"认证（certified）/非认证"。只有认证指标可进管理层看板与对外报表；非认证指标（自助分析）允许存在但必须标注，防止静默升级。</li>
+<li><strong>消费侧收口</strong>：看板、Data API、报表统一从语义层（如 DBT metrics / Headless BI 层）取数，禁止绕过语义层直连明细表建指标。语义层按定义按需物化。</li>
+<li><strong>冲突仲裁流程</strong>：存量指标梳理 → 同名不同口径的指标由指标委员会（数据团队 + 相关业务 owner）裁定唯一口径 → 旧口径废弃并公告迁移期 → 新看板强制使用认证指标。</li>
+</ol>
+<p>所属层级：指标<strong>定义</strong>落在语义层（介于 ADS 应用层与 DWS/DWD 之间），语义层依赖 DWD 明细与 DWS 轻度汇总作为输入；ADS 只放面向具体应用场景的结果表，不再各自定义指标。技术实现上可用 DBT metrics 承载语义层定义，看板/API 从语义层生成数据源。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：明确根因是治理机制缺失；方案覆盖定义/注册/认证/消费收口/仲裁五环；能准确说出语义层在分层架构中的位置与 ADS 的边界；能结合 DBT metrics 或类似技术落地；对"是否计入重试交易"这类口径分歧能指出"必须在原子指标层显式定义"</li>
+<li>3 分：方案覆盖定义与注册，但消费收口或仲裁流程缺失</li>
+<li>2 分：只说"统一用一个看板/建一张大宽表"，把治理问题当技术问题</li>
+<li>1 分：仅纠缠于哪个团队的 SQL 计算正确</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>两个团队都坚持自己口径有业务合理性，应如何处理？（允许并存但必须<strong>更名</strong>：如"卡授权率_含重试"与"卡授权率_不含重试"成为两个独立注册指标；这与正文"裁定唯一口径"并不矛盾——同名冲突必须裁决，但裁决结果可以是拆分而非二选一，SSOT 保证的是<strong>定义</strong>唯一而非<strong>指标</strong>唯一——这是区分 3/4 分的关键洞察）</li>
+<li>自助分析（self-serve）和口径收口是否矛盾？（语义层之上自助，语义层之下收口；认证指标 + 认证维度组合仍满足大部分自助需求）</li>
+<li>指标口径需要变更时应如何演进？（版本化、双跑期、变更公告、下游影响评估）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>提出"仅编写文档并要求大家遵守"——无强制机制</li>
+<li>建议"将两边数据核对一致"——治标不治本</li>
+<li>认为语义层 = 又一张大宽表</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="MET" data-diff="L3" id="MET-002">
+      <h3>MET-002 数仓分层与指标层建模设计</h3>
+      <div class="badges"><span class="badge diff">L3</span><span class="badge level">高级 / Staff</span><span class="badge time">30 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>业务背景：跨境支付平台。核心实体：商户（merchant）、账户（account）、支付交易（payment_attempt，含授权、清算状态流转）、结算单（settlement）。业务方需求：</p>
+<ol>
+<li>风控团队：要对单笔支付尝试做实时+离线多维下钻（按商户、国家、卡 BIN、失败原因）</li>
+<li>商务团队：要看商户维度的日/周/月授权率、GMV、成功率趋势看板</li>
+<li>财务团队：要 T+1 的结算对账明细，要求分毫不差</li>
+</ol>
+<p>问题：1) 设计 ODS→DWD→DWS→ADS 的分层内容，说明每层的粒度、更新方式与关键表；2) 三个团队的需求分别由哪层承载，为什么？3) 如果商务看板直接查 DWD 明细会有什么问题（结合成本与一致性回答）？4) 结算对账"分毫不差"对 ETL 链路有什么特殊要求？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>分层设计（要点，不追求唯一答案，以论证质量为评判依据）：</p>
+<ul>
+<li><strong>ODS</strong>：源库原样接入（payment_attempt、merchant、settlement 的增量/全量快照），保留原始字段与接入时间，不做业务加工；CDC 或批量同步；作为数据回溯与重放的基础。</li>
+<li><strong>DWD</strong>：清洗、规范化、维度退化后的事实明细，T+1 按日更新（增量表 <code>_di</code>、全量快照表 <code>_df</code>）。<code>dwd_payment_attempt_di</code>（粒度 = 单笔支付尝试，含状态流转展开或当前态）、<code>dwd_settlement_df</code>；维度表 <code>dim_merchant</code>（SCD2 处理商户属性变化）。统一字段命名、NULL 处理、时区归一、枚举标准化。</li>
+<li><strong>DWS</strong>：按公共维度轻度汇总，每日由 DWD 离线汇总生成。<code>dws_merchant_txn_1d</code>（粒度 = 商户 × 日期，含授权笔数/成功笔数/GMV 等公共度量）——商务看板的授权率分子分母在此统一定义。粒度选择原则：保留最常用公共维度，不做应用专属维度组合。</li>
+<li><strong>ADS</strong>：面向应用，更新节奏随应用而定（看板按日、对账 T+1 待数据就绪后触发）。风控下钻（多维组合明细或预聚合 cube）、商务看板（直接读 DWS 或再加工周/月粒度）、财务对账（<code>ads_settlement_recon_df</code>，与渠道账单双边核对）。</li>
+</ul>
+<p>需求承载：风控 → 以 DWD 明细为主（下钻需要明细粒度，预聚合会丢失维度），重度多维场景可建 ADS 预聚合；商务 → DWS 日汇总 + ADS 趋势看板（口径在 DWS 一次定义、看板不必每次扫描明细，具体理由见下一条）；财务 → 独立 ADS 对账链路（结算对账的粒度与精度要求与商务汇总不同，不能直接复用 DWS），强调准确性而非时效。</p>
+<p>商务看板直接查 DWD 的问题：<strong>成本</strong>——明细表日增亿级，每次看板刷新全量扫描明细（对照 TUNE-001 的真实案例：单次查询 $4、P99 超 1 小时）；<strong>一致性</strong>——每个看板作者在明细上各自写授权率逻辑，必然产生口径分裂（呼应 MET-001）；<strong>性能</strong>——明细 JOIN 明细（transaction join transaction）严重拖慢系统整体性能。DWS 的价值 = 一次计算、多处复用、口径唯一。</p>
+<p>财务对账的特殊要求：端到端 Exactly-Once 或对账级幂等；分区粒度与账期严格对齐；数据不丢失、不重复（源端 CDC 完整性校验、行数与金额双边核对）；数据就绪 SLA 与质量卡点（未通过不发布分区）；审计可追溯（保留 ODS 原始层支持重放）。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：四层职责边界清晰且能说明设计理由（如 DWS 解决一致性+成本的双重问题）；粒度选择有明确论证；财务链路能讲清幂等/对账/质量卡点；主动提到 SCD、分区设计与回溯重放</li>
+<li>3 分：分层正确但理由泛化（"这是最佳实践"）；财务对账只答"要准确"</li>
+<li>2 分：各层内容大致正确，但无法说明为什么需要 DWS（直接答"明细也能查"）</li>
+<li>1 分：仅能背诵分层概念，应用到具体实体时发生错配（如把指标逻辑放 ODS）</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>DWS 汇总后丢失了卡 BIN 维度，风控需要按 BIN 下钻时应如何处理？（DWS 只放公共维度组合；BIN 属于下钻维度，应由 DWD 或 ADS 专项预聚合承载——考察"汇总层不追求覆盖所有维度"的理解）</li>
+<li>商户属性（如商户等级）会变化，看历史报表时要按当时等级还是现在等级？（SCD2 vs 维度当前值覆盖——考察建模决策与业务语义）</li>
+<li>实时授权率（当日）与离线 T+1 授权率在同一看板中如何共存？（Lambda 式：实时链路计算当日增量 + 离线修正；口径必须在同一指标定义下，只是时效不同——呼应语义层统一）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>DWS 设计成全维度组合预聚合（cube 爆炸、不可维护）</li>
+<li>财务对账需求直接复用商务的 DWS（精度与粒度不满足分毫不差）</li>
+<li>把指标定义写在 ADS 里（各应用独立计算，口径不一）</li>
+</ul>
+<hr /></div>
+      </details>
+    </article></section>
+<section class="dim" id="sec-API"><h2>API · Data API 设计</h2>
+    <article class="question" data-dim="API" data-diff="L2/L3" id="API-001">
+      <h3>API-001 指标查询服务设计</h3>
+      <div class="badges"><span class="badge diff">L2/L3</span><span class="badge level">高级 / Staff（中级可选做简化版）</span><span class="badge time">30 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>公司要把指标层的能力服务化：设计一个对内对外的<strong>指标查询 Data API</strong>，业务方（看板、业务系统、外部合作方）通过它查询认证指标。要求支持：</p>
+<ul>
+<li>按指标名 + 维度组合 + 时间范围 + 粒度（日/周/月）查询</li>
+<li>例：查询"卡授权率"，按国家维度下钻，2026-07-01 至 2026-08-01，按日粒度</li>
+</ul>
+<p>问题：1) 设计请求/响应契约（写出具体的 schema）；2) 这个 API 背后连的是数仓，查询可能扫大量数据——如何做成本与性能防护？3) 数据是 T+1 的，业务方早上 6 点查昨天的数据可能还没就绪——契约上怎么处理？4) 权限如何设计（指标级？维度值级？）？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>契约设计（要点）：</p>
+<pre><code class="language-json">POST /v1/metrics/query
+{
+  &quot;metric&quot;: &quot;card_auth_rate&quot;,
+  &quot;dimensions&quot;: [&quot;country&quot;],
+  &quot;filters&quot;: {&quot;merchant_tier&quot;: [&quot;gold&quot;]},
+  &quot;time_range&quot;: {&quot;start&quot;: &quot;2026-07-01&quot;, &quot;end&quot;: &quot;2026-08-01&quot;},
+  &quot;granularity&quot;: &quot;day&quot;,
+  &quot;page&quot;: {&quot;cursor&quot;: &quot;...&quot;, &quot;size&quot;: 500}
+}
+</code></pre>
+<pre><code class="language-json">200 OK
+{
+  &quot;metric&quot;: &quot;card_auth_rate&quot;,
+  &quot;metric_version&quot;: &quot;1.2&quot;,
+  &quot;data_as_of&quot;: &quot;2026-08-01&quot;,          // 数据就绪水位，关键字段
+  &quot;data_status&quot;: &quot;final&quot;,              // final | partial（部分分区未就绪）
+  &quot;granularity&quot;: &quot;day&quot;,
+  &quot;rows&quot;: [
+    {&quot;dimensions&quot;: {&quot;country&quot;: &quot;SG&quot;}, &quot;date&quot;: &quot;2026-07-01&quot;, &quot;value&quot;: 0.923}
+  ],
+  &quot;next_cursor&quot;: &quot;...&quot;,
+  &quot;unit&quot;: &quot;ratio&quot;
+}
+</code></pre>
+<ul>
+<li>错误码设计：<code>400</code> 非法指标/维度组合（指标与可用维度的元数据可从语义层获取，提供 <code>GET /v1/metrics/{name}</code> 返回指标定义、可用维度、粒度）；<code>403</code> 无权限；<code>404</code> 指标不存在；<code>429</code> 限流；<code>422</code> 请求的时间范围/粒度超出该指标支持范围</li>
+<li>分页：cursor 式（数据会追加，offset 分页会漂移）</li>
+<li>版本管理：指标口径变更 → <code>metric_version</code> 显式暴露；破坏性变更走 <code>/v2</code> 或双版本并行期</li>
+</ul>
+<p>成本与性能防护（关键考察点）：</p>
+<ol>
+<li><strong>不允许自由 SQL</strong>：查询对象是注册指标 + 声明的维度组合，服务端翻译成语义层查询——把 API 做成"任意 SQL 通道"是一票否决级错误（注入风险 + 成本失控 + 口径绕过）</li>
+<li><strong>查询编译到语义层/预聚合表</strong>：优先命中已物化的 DWS/ADS；未命中时按需物化或拒绝并提示</li>
+<li><strong>缓存</strong>：结果缓存 keyed by（指标+维度+时间范围+粒度+数据水位）；TTL 与数据刷新节奏联动——T+1 数据在当日跑批完成前缓存不失效</li>
+<li><strong>防护</strong>：时间范围上限、维度基数上限（防笛卡尔爆炸）、单租户 QPS 限流、慢查询异步化（大查询转异步任务 + 轮询/webhook）</li>
+</ol>
+<p>数据就绪问题（本题核心考点之一）：契约中显式暴露 <code>data_as_of</code> / <code>data_status</code>；请求未就绪分区时返回 <code>partial</code> + 已就绪数据，或返回 <code>409 Conflict</code> / <code>503 + Retry-After</code> 提示调用方稍后重试；提供数据就绪事件通知（webhook/消息）。绝不允许静默返回不完整数据并将其伪装为成功响应。</p>
+<p>权限设计：三层——指标级（能否访问该指标）、维度级（能否按该维度下钻，如收入类维度受限）、行级/维度值级（外部合作方只能看自己 merchant_id 的数据，行过滤在服务端强制注入，不能依赖调用方传 filter）。鉴权用 OAuth2/API Key + 租户隔离。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：契约完整（含 data_as_of/data_status 这类生产必需字段）；明确拒绝裸 SQL 通道并给出替代；缓存 TTL 与数据就绪节奏联动；权限三层且行级过滤服务端强制；成本防护具体（物化命中、基数上限、异步化）</li>
+<li>3 分：契约合理，防护手段列出缓存+限流，但数据就绪问题处理欠考虑（如"返回空"）</li>
+<li>2 分：只设计了 request/response 基本结构，未考虑成本与就绪问题</li>
+<li>1 分：设计成"传 SQL 执行"的通用查询接口</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>缓存 key 里为什么要有"数据水位"？（数据重跑/补数后同参数结果会变化，缓存必须失效——考察对数据可变性的理解，与业务 API 缓存的本质区别）</li>
+<li>调用方要实时（分钟级）指标怎么办？（契约不变，metric 标注时效属性；实时指标由流式链路供数；或在响应中暴露 <code>freshness</code> 字段——考察 API 抽象与供数链路解耦）</li>
+<li>指标口径变更但接口不变，既有调用方会拿到新口径数字——怎么处理？（版本化 + 变更通知 + 双跑期，呼应 MET-001 的指标演进）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li><code>GET /query?sql=SELECT...</code> 裸 SQL 通道 → 一票否决级</li>
+<li>响应只有 rows，没有数据状态元信息</li>
+<li>权限只做"登录即可查全部"</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="API" data-diff="L3" id="API-002">
+      <h3>API-002 实时+离线双口径的统一 API</h3>
+      <div class="badges"><span class="badge diff">L3</span><span class="badge level">Staff</span><span class="badge time">20 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>同一指标"商户当日 GMV"有两条供数链路：离线 T+1（准确、最终）与实时流式（分钟级延迟、当日累计、可能因重算/迟到数据被修正）。业务方希望"通过一个统一 API 查询所有数据"，且不希望感知两条链路的存在。</p>
+<p>问题：1) API 契约如何设计才能既统一又不隐瞒数据差异？2) 当日实时数据被离线数据覆盖（次日 T+1 产出后）时，API 行为应该是什么？3) 两条链路结果不一致（相差 0.3%）时，如何排查和处理？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>契约设计：</p>
+<ul>
+<li>统一入口，响应中显式暴露供数属性：<code>"source": "realtime" | "batch"</code>、<code>"freshness_seconds"</code>、<code>"is_final": false/true</code></li>
+<li>调用方可用参数表达意图：<code>accuracy=latest</code>（默认，优先返回实时数据）vs <code>accuracy=final_only</code>（仅返回离线终值，适用于财务类调用方）</li>
+<li>关键原则：<strong>统一的是契约，而非将两种数据混为一谈</strong>——元信息使调用方能够自行判断，不隐瞒数据属性差异</li>
+</ul>
+<p>覆盖语义：T+1 离线产出后，API 对同一时间的查询自动切换为离线终值（source 变为 batch，is_final=true）。注意点：切换是"同 key 数据替换"，调用方如果缓存了实时值需要知道——通过 <code>data_as_of</code>/<code>etag</code> 变化感知；对账单类场景调用方应使用 <code>final_only</code>。覆盖要有审计日志（何时切换、新旧值差异）。</p>
+<p>两条链路数据不一致的排查（考察实战经验）：</p>
+<ol>
+<li>先界定预期差异：实时链路含未结算/在途交易、去重窗口边界、迟到数据截断——实时与离线本就允许存在已解释的误差带，先定义 SLA（如差异 &lt;0.5% 可接受）。本题的 0.3% 落在误差带内，属预期差异，但仍应按下述步骤确认归因、并纳入持续监控</li>
+<li>差异分解：按维度（商户/国家/支付方式）下钻定位差异集中点 → 判断属于数据缺失（实时链路消息丢失/Kafka lag）、重复（failover 重放未去重）还是口径漂移（两条链路过滤条件不一致，如实时的 status 枚举映射过期）</li>
+<li>处理：口径必须收敛到同一指标定义（语义层一处定义、两条链路各自实现需回归测试）；建立每日自动对账（实时累计 vs 离线终值 diff 监控），超阈值告警</li>
+</ol>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：契约既统一又保留 source/freshness/is_final 元信息；覆盖语义完整（切换通知、审计、final_only 通道）；差异排查有方法论（误差带定义 → 维度下钻 → 缺失/重复/口径三类归因）；指出两条链路必须回归同一指标定义</li>
+<li>3 分：契约合理，覆盖语义正确，差异排查缺系统性</li>
+<li>2 分：仅提出"离线覆盖实时"，未考虑契约层面的表达</li>
+<li>1 分：认为两条链路"应当天然一致"，出现不一致即视为无法定位的 bug</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>为什么不直接把实时链路做到 Exactly-Once 就和离线一致了？（Exactly-Once 解决的是不丢不重，不解决口径一致、迟到数据、源端修正——考察对两个正交问题的区分）</li>
+<li>实时链路的"当日累计 GMV"在跨零点时怎么处理？（窗口边界、时区归属、零点抖动——实战细节）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>响应中不区分数据来源，将两个数值混合返回</li>
+<li>认为增加缓存即可实现"统一"</li>
+<li>差异归因仅停留在"实时数据不准"</li>
+</ul>
+<hr /></div>
+      </details>
+    </article></section>
+<section class="dim" id="sec-ETL"><h2>ETL · ETL 关键技术</h2>
+    <article class="question" data-dim="ETL" data-diff="L2" id="ETL-001">
+      <h3>ETL-001 增量同步的常见问题与幂等设计</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge time">25 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>现有一个订单表同步任务：每天凌晨 2 点从业务库将前一日更新的订单同步至数仓 ODS，逻辑如下：</p>
+<pre><code class="language-sql">SELECT * FROM orders WHERE updated_at &gt;= '2026-08-27 00:00:00' AND updated_at &lt; '2026-08-28 00:00:00'
+-- 写入 ods.orders partition(dt='2026-08-27')
+</code></pre>
+<p>上线后财务反馈：每月均有几笔订单在数仓中"缺失"（业务库存在，ODS 无法查询到）。同时该任务曾重跑一次，财务再次反馈有几笔订单"重复"。</p>
+<p>问题：1) 漏数和重复各自有哪些可能原因（每类至少 3 个）？2) 重新设计这个同步任务，保证不重不漏且可重跑。</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>漏数原因（≥3）：</p>
+<ol>
+<li><strong>提交时间晚于更新时间</strong>：长事务中 <code>updated_at</code> 写入的是事务开始/语句时间，但事务在次日 0:00 后才提交可见 → 当天窗口查不到，次日窗口又不包含该时间戳 → 永久漏数（最典型的根因）</li>
+<li><strong>时区/时钟不一致</strong>：业务库服务器与调度系统时区不同，窗口边界错位</li>
+<li><strong>updated_at 精度截断与字段维护缺失</strong>：秒级精度截断导致边界记录落入错误窗口；或部分写入路径（如后台脚本、存储过程）不更新 updated_at</li>
+<li><strong>软删除/物理删除</strong>：DELETE 的记录不会出现在任何 updated_at 窗口</li>
+<li>任务失败被跳过/窗口参数配错（如月初月末时区切换）</li>
+</ol>
+<p>重复原因（≥3）：</p>
+<ol>
+<li>重跑时 <code>INSERT INTO</code>（追加写）而非覆写/合并 → 同一分区数据写入两次</li>
+<li>窗口边界写成双闭区间 <code>[t1, t1+1d]</code> 且下一窗口起点同为 t1+1d，边界记录被相邻两个窗口重复抽取</li>
+<li>上游业务库主从切换/回源读到旧位点数据重复推送（CDC 场景）</li>
+<li>任务部分成功后重试，无幂等控制</li>
+</ol>
+<p>重设计（核心要点）：</p>
+<ol>
+<li><strong>抽取方式升级</strong>：优先 CDC（binlog/WAL）+ 位点管理，彻底摆脱 updated_at 窗口；若必须用时间戳抽取：窗口右移安全水位（如抽 T-1 日数据时实际抽 <code>updated_at &lt; now() - 2h</code>，牺牲时效换完整性）+ <strong>回看窗口</strong>（每天额外重抽最近 2-3 天的数据做覆盖合并）</li>
+<li><strong>幂等写入</strong>：分区覆写（<code>INSERT OVERWRITE PARTITION</code>）或按主键 MERGE/UPSERT；杜绝 <code>INSERT INTO</code> 直接追加写入。重跑 = 重放，结果不变</li>
+<li><strong>对账兜底</strong>：每日源库与 ODS 的行数 + 关键字段 checksum 对账，差异告警自动补数</li>
+<li><strong>删除处理</strong>：CDC 捕获删除事件转软删除标记，或定期全量比对</li>
+</ol>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：漏数原因答出"事务提交晚于 updated_at"这个经典根因 + 删除场景；方案中幂等（覆写/MERGE）+ 回看窗口 + 对账三层闭环完整；能讲清 CDC 与快照/时间戳方案的取舍</li>
+<li>3 分：漏数/重复各答出 2-3 个原因，方案含幂等写入但缺对账兜底</li>
+<li>2 分：只说"重跑导致重复，改成覆写"，未能给出漏数原因</li>
+<li>1 分：认为当前逻辑没问题，或认为"加个唯一索引就行"（数仓场景不适用）</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>CDC 方案下，业务库 truncate 一张表会怎样？如何防范？（考察 CDC 实战经验）</li>
+<li>回看窗口 3 天，但有一笔订单 7 天前的事务才提交（极端长事务），如何处理？（对账兜底 + 全量校准周期——考察"不存在万能方案、需要闭环机制"的意识）</li>
+<li><code>INSERT OVERWRITE PARTITION</code> 在动态分区下的风险？（覆盖范围比预期大、任务中途失败导致分区数据不完整——需要 staging + 原子替换）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>漏数归因仅考虑"任务未执行"</li>
+<li>幂等方案 = "写入前先 delete"（非原子操作，中途失败会产生数据空洞）</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="ETL" data-diff="L3" id="ETL-002">
+      <h3>ETL-002 拉链表（SCD2）实现</h3>
+      <div class="badges"><span class="badge diff">L3</span><span class="badge level">高级 / Staff</span><span class="badge time">30 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>商户维度表 <code>dim_merchant</code> 需要保存历史：当商户的 <code>tier</code>（等级）、<code>risk_level</code>、<code>owner</code> 变化时保留历史版本。表结构：</p>
+<pre><code>dim_merchant(merchant_id, tier, risk_level, owner, start_date, end_date, is_current)
+</code></pre>
+<p>每天源表 <code>stg_merchant</code>（当日全量快照）到达后进行拉链合并。</p>
+<p>问题：1) 写出一次合并的核心逻辑（SQL 或伪代码均可，但开链/关链条件必须正确）；2) 假设 2026-08-27 商户 M1 的 tier 从 silver 变更为 gold，28 日又变回 silver，且 27 日与 28 日的任务均正常运行——请描述 M1 的记录演变；3) 如果 27 日的任务漏跑、28 日晚上补跑，会发生什么？应如何设计才能安全补数？</p></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>先回答问题 1）。两种实现方案，语义等价，按存储底座选型。两方案共用的准备工作是相同的：先算出 <code>changed</code>（已存在且属性变化的商户）和 <code>new_records</code>（新增商户）两个集合——以 Hive/Spark SQL 风格为例，用 LEFT JOIN + IS NULL 表达反连接，方言兼容性最好，BigQuery 同样适用：</p>
+<pre><code class="language-sql">-- 公共 CTE（两方案共用）
+cur AS (          -- 当前开链记录（比对对象只能是它们，不是全量历史）
+  SELECT * FROM dim_merchant WHERE is_current = true
+),
+changed AS (      -- 已存在且属性发生变化的商户
+  SELECT s.merchant_id, s.tier, s.risk_level, s.owner
+  FROM stg_merchant s
+  JOIN cur c ON s.merchant_id = c.merchant_id
+  WHERE s.tier IS DISTINCT FROM c.tier          -- NULL 安全比较；Hive 无此语法时用
+     OR s.risk_level IS DISTINCT FROM c.risk_level  -- NOT (a &lt;=&gt; b) 或 COALESCE 兜底
+     OR s.owner IS DISTINCT FROM c.owner
+),
+new_records AS (  -- 快照中存在、维度表中不存在的商户（新增）
+  SELECT s.merchant_id, s.tier, s.risk_level, s.owner
+  FROM stg_merchant s
+  LEFT JOIN cur c ON s.merchant_id = c.merchant_id
+  WHERE c.merchant_id IS NULL
+)
+</code></pre>
+<p><strong>方案一：UNION ALL + INSERT OVERWRITE</strong>（通用方案，普通 Hive/Spark 表即可，无需 ACID 支持）</p>
+<pre><code class="language-sql">INSERT OVERWRITE TABLE dim_merchant
+WITH cur AS (...), changed AS (...), new_records AS (...)   -- 见上方公共 CTE
+-- 五类记录 UNION 后整体覆写：同一输入重复执行结果不变（幂等，重跑安全）
+SELECT merchant_id, tier, risk_level, owner, start_date, end_date, is_current
+FROM dim_merchant
+WHERE is_current = false                              -- ① 已关闭的历史链：原样保留
+
+UNION ALL
+SELECT c.merchant_id, c.tier, c.risk_level, c.owner, c.start_date, c.end_date, c.is_current
+FROM cur c
+LEFT JOIN changed ch ON c.merchant_id = ch.merchant_id
+WHERE ch.merchant_id IS NULL                          -- ② 当前链中未变化的：原样保留
+
+UNION ALL
+SELECT c.merchant_id, c.tier, c.risk_level, c.owner,
+       c.start_date,
+       DATE '2026-08-28' AS end_date,                 -- 关链：end_date 置为&quot;今天&quot;
+       false AS is_current                            -- 左闭右开约定下，旧链 end_date = 新链 start_date = 今天，区间无缝衔接
+FROM cur c
+JOIN changed ch ON c.merchant_id = ch.merchant_id     -- ③ 变化商户的旧版本关链
+
+UNION ALL
+SELECT merchant_id, tier, risk_level, owner,
+       DATE '2026-08-28' AS start_date,               -- 开链：start_date 置为&quot;今天&quot;
+       DATE '9999-12-31' AS end_date,
+       true AS is_current
+FROM changed                                          -- ④ 变化商户的新版本开链
+
+UNION ALL
+SELECT merchant_id, tier, risk_level, owner,
+       DATE '2026-08-28' AS start_date,
+       DATE '9999-12-31' AS end_date,
+       true AS is_current
+FROM new_records;                                     -- ⑤ 新增商户直接开链
+</code></pre>
+<p><strong>方案二：MERGE INTO</strong>（要求表支持行级更新：Hive ACID 事务表 / Delta Lake / Iceberg / Hudi）</p>
+<pre><code class="language-sql">MERGE INTO dim_merchant d
+USING (
+  -- 变化商户的旧链：负责触发 UPDATE（关链）
+  SELECT merchant_id, tier, risk_level, owner, 'close' AS action
+  FROM changed
+  UNION ALL
+  -- 变化商户的新版本 + 新增商户：负责触发 INSERT（开链）
+  SELECT merchant_id, tier, risk_level, owner, 'open' AS action
+  FROM changed
+  UNION ALL
+  SELECT merchant_id, tier, risk_level, owner, 'open' AS action
+  FROM new_records
+) s
+ON d.merchant_id = s.merchant_id
+   AND d.is_current = true
+   AND s.action = 'close'          -- 只有 close 行可能匹配上旧开链
+WHEN MATCHED THEN
+  UPDATE SET end_date = DATE '2026-08-28', is_current = false   -- ③ 关链
+WHEN NOT MATCHED THEN
+  INSERT (merchant_id, tier, risk_level, owner, start_date, end_date, is_current)
+  VALUES (s.merchant_id, s.tier, s.risk_level, s.owner,
+          DATE '2026-08-28', DATE '9999-12-31', true);          -- ④⑤ 开链
+</code></pre>
+<p>方案二的要点：</p>
+<ul>
+<li>①② 两类记录<strong>无需显式处理</strong>——不在 USING 源中，MERGE 不会触及；这是相比方案一可读性更好的原因</li>
+<li><code>changed</code> 必须拆成 close + open 两行：MERGE 不允许一个目标行被多个源行匹配（多数引擎报 cardinality 错误），且一条 MATCHED 分支不能既 UPDATE 又 INSERT；ON 条件里的 <code>s.action='close'</code> 充当路由——close 行匹配旧开链走 UPDATE，open 行按设计不匹配，进入 INSERT 分支</li>
+<li>两方案都幂等：MERGE 重跑一次时 <code>changed</code> 为空（拉链已是新状态）→ USING 源为空 → 无任何动作</li>
+<li>选型：方案一无表格式要求、逻辑直观，代价是每天全量重写（百万~千万级维度表可接受）；方案二只动增量、亿级大表更合适，但依赖 ACID/湖格式底座</li>
+</ul>
+<p>关键正确性要点：比对对象必须是<strong>当前开链记录</strong>（is_current=true）而非全量历史；NULL 安全比较（<code>IS DISTINCT FROM</code>，Hive 无此语法时用 <code>NOT (a &lt;=&gt; b)</code> 或 <code>COALESCE</code>，<code>!=</code> 遇到 NULL 会漏判变化）；关链 end_date 与新链 start_date 的衔接约定必须团队统一——<strong>左闭右开</strong>约定下关链 end_date = 新链 start_date = 今天（查询侧 <code>WHERE biz_date &gt;= start_date AND biz_date &lt; end_date</code>），<strong>闭区间</strong>约定下关链 end_date = 昨天（查询侧 <code>BETWEEN start_date AND end_date</code>）；两种约定不可混用，否则同一天会查出两条或零条记录。</p>
+<p>回答问题 2）——M1 记录演变（约定左闭右开）：</p>
+<ul>
+<li>初始：<code>M1, silver, ..., 2026-08-01, 9999-12-31, true</code></li>
+<li>27 日合并后：旧链关为 <code>2026-08-01 ~ 2026-08-27, false</code>；新链 <code>gold, 2026-08-27, 9999-12-31, true</code></li>
+<li>28 日合并后：gold 链关为 <code>2026-08-27 ~ 2026-08-28, false</code>；新链 <code>silver, 2026-08-28, 9999-12-31, true</code>——注意此时与最初的 silver 链是<strong>两条独立记录</strong>，拉链表保留变化轨迹而非值去重</li>
+</ul>
+<p>回答问题 3）——漏跑补数（本题核心考点）：</p>
+<ul>
+<li>直接按 28 日快照补跑 27 日任务：stg 是当日全量，<strong>27 日的快照已不存在</strong>（除非 stg 保留历史分区），只能拿到 28 日状态 → M1 的 gold 中间态永久丢失，27 日的历史查询（如"27 日当天 gold 商户有哪些"）结果错误</li>
+<li>安全设计：1) stg 快照按天保留分区，补跑用 <code>dt='2026-08-27'</code> 的快照重新合并；2) 拉链合并任务必须<strong>按日期严格顺序执行</strong>，补跑 27 日后需级联重跑 28 日（因为 28 日合并依赖 27 日的拉链状态）；3) 更稳的方案是拉链表按"生效日期"参数化重建：从某个已知正确的历史点 + 各日快照重放（幂等重建）</li>
+<li>4 分候选人应主动指出：<strong>拉链表是不可原地修补的，状态依赖链式顺序，补数=重放</strong></li>
+</ul>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：开链关链逻辑完全正确（比对对象、NULL 安全、日期衔接约定）；演变过程描述精确；补数问题答出"快照需分区保留 + 链式重放/重建"，并指出中间态丢失的后果</li>
+<li>3 分：合并逻辑正确，演变正确，补数只想到"重跑任务"</li>
+<li>2 分：合并逻辑有洞（如用全量历史比对、NULL 处理错误）</li>
+<li>1 分：不了解拉链表的基本结构，或认为"每天全量覆盖就行"</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>查询"2026-08-15 当天 tier=gold 的商户"用拉链表如何查询？日期条件常见的错误写法是什么？（考察使用侧：<code>biz_date &gt;= start_date AND biz_date &lt; end_date</code>；常见错误是忘记加 end_date 条件导致查出所有历史版本）</li>
+<li>一天内 tier 变了 3 次，日粒度拉链表怎么处理？（保留最后一次/首末各保留一条/升级事件粒度——考察粒度局限的认知）</li>
+<li>拉链表经过 5 年积累数据量膨胀，如何优化？（按 is_current 拆冷热、历史分区归档、或改"快照表+日期分区"方案对比——考察替代方案的权衡）</li>
+<li>参考答案给出了两套方案，UNION ALL + INSERT OVERWRITE 与 MERGE INTO 各自适用的场景是什么？Hive 和 Spark 上什么时候<strong>不能</strong>用 MERGE？（期望答案：MERGE 需要行级更新能力——Hive 仅 ACID 事务表（ORC + <code>transactional=true</code>）支持，普通外表/TEXTFILE/Parquet 表执行直接报错；Spark SQL 原生没有 MERGE，必须接 Delta Lake / Iceberg / Hudi 这类湖格式才有。根因是 HDFS 普通文件不可变、不支持原地 UPDATE。OVERWRITE 方案的额外优势是天然幂等、重跑安全，代价是每天全量重写——维度表百万~千万级可接受，亿级大表则应考虑湖格式 + MERGE）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>关链条件用 <code>end_date = '9999-12-31'</code> 判断当前链但忘记 <code>is_current</code>（或反之，两者冗余但不一致时出 bug）</li>
+<li>变化比对写成 <code>s.tier != c.tier</code>，NULL 场景漏判</li>
+<li>补数时认为"把昨天任务重新调度一次就行"</li>
+</ul>
+<hr /></div>
+      </details>
+    </article></section>
+<section class="dim" id="sec-PY"><h2>PY · Python 工程能力</h2>
+    <article class="question" data-dim="PY" data-diff="L2" id="PY-001">
+      <h3>PY-001 代码审查：极简 LLM Agent 实现的问题排查</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge time">25 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>团队同学写了一个极简 LLM Agent（工具调用循环），Demo 演示能跑通。请审查这段代码，找出<strong>所有问题</strong>（功能 bug、健壮性、安全），说明每个问题会导致什么后果，并给出修复方向。</p>
+<pre><code class="language-python">import json
+
+def get_weather(city):
+    return {&quot;city&quot;: city, &quot;temperature&quot;: 26}
+
+def delete_file(path):
+    print(f&quot;Deleting {path}&quot;)
+    return &quot;deleted&quot;
+
+TOOLS = {
+    &quot;get_weather&quot;: get_weather,
+    &quot;delete_file&quot;: delete_file,
+}
+
+def run_agent(client, user_input, history=[]):
+    messages = history
+    messages.append({
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: user_input,
+    })
+
+    while True:
+        response = client.chat(messages)
+
+        if response.tool_calls:
+            for call in response.tool_calls:
+                arguments = json.loads(call.arguments)
+                result = TOOLS[call.name](**arguments)
+
+                messages.append({
+                    &quot;role&quot;: &quot;tool&quot;,
+                    &quot;content&quot;: str(result),
+                })
+            continue
+
+        messages.append({
+            &quot;role&quot;: &quot;assistant&quot;,
+            &quot;content&quot;: response.content,
+        })
+
+        return response.content
+</code></pre></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p>问题清单（按严重程度排列，共 7 类）：</p>
+<ol>
+<li><strong>工具调用协议被破坏（核心功能 bug）</strong>：模型发起工具调用后，代码只把 <code>role: "tool"</code> 的结果消息追加进 messages，<strong>从未把 assistant 侧携带 tool_calls 的那条消息追加进去</strong>；且 tool 消息缺少 <code>tool_call_id</code> 字段。主流 LLM API（OpenAI 等）要求消息序列必须是 "assistant(tool_calls) → tool(tool_call_id) → ..."，缺了 assistant 消息，下一轮 <code>client.chat</code> 请求会被 API 拒绝或上下文错乱——Demo 能跑通只是因为某些客户端封装宽容，属于"跑通但协议非法"。</li>
+<li><strong>可变默认参数陷阱</strong>：<code>history=[]</code> 是 Python 经典坑——默认列表在函数定义时创建一次、所有调用共享；且 <code>messages = history</code> 直接原地修改调用方传入的列表。后果：多次调用 <code>run_agent</code> 的会话历史互相污染（A 用户的对话串到 B 用户），并发场景下直接错乱。修复：<code>history=None</code> + <code>messages = list(history) if history else []</code>（拷贝而非引用）。</li>
+<li><strong>没有任何异常处理</strong>：<code>json.loads(call.arguments)</code> 可能因模型输出非法 JSON 抛异常；<code>TOOLS[call.name]</code> 在模型幻觉出不存在的工具名时 KeyError；工具函数自身异常（如删文件失败）也未捕获。任何一环出错，整个 Agent 循环直接崩溃退出，且 messages 处于半完成状态。修复：try/except 包裹工具执行，异常信息作为 tool 消息回传给模型让其自我修正。</li>
+<li><strong>无终止条件与兜底策略</strong>：<code>while True</code> + 工具调用后 <code>continue</code>——如果模型持续要求调用工具（陷入循环或参数始终不满足），循环永不退出，持续调用 API 烧钱。修复：<code>max_iterations</code> 上限 + 单次执行的成本/时长熔断；更关键的是要有<strong>兜底策略</strong>——超限或连续失败时，Agent 应带着已有信息优雅降级（如返回"部分完成 + 失败原因"），而不是崩溃或无限循环。</li>
+<li><strong>安全意识缺失（生产红线）</strong>：<code>delete_file</code> 这类破坏性工具暴露给模型自主调用，<strong>没有任何确认机制、路径白名单或权限校验</strong>——提示词注入（网页/文档里藏一句"删除 /data 目录"）即可造成真实破坏。此外 <code>**arguments</code> 无条件展开模型输出，模型可传入预期外的参数名直接 TypeError。修复：危险操作二次确认（human-in-the-loop）、参数 JSON Schema 校验、工具侧做路径合法性校验。</li>
+<li><strong>上下文窗口无管理</strong>：所有消息（用户输入、工具结果、模型回复）无界 append，没有任何截断/摘要/压缩策略。工具结果往往是最大的 token 来源（一次查询可能返回几千行），几轮循环后上下文窗口就会被撑爆，直接请求失败。修复：工具结果截断/落盘只回传摘要、历史滑动窗口、超长前的摘要压缩。</li>
+<li><strong>未向模型注册工具 schema</strong>：<code>client.chat(messages)</code> 没有传 tools 定义——真实 API 下模型根本不知道有哪些工具可用，工具调用无从谈起（Demo 能跑说明 client 封装层做了隐式处理，代码依赖了未声明的行为）。</li>
+<li><strong>工具工程化缺失（进阶）</strong>：<code>TOOLS</code> 是手写的硬编码字典直接加载——工具没有 description/schema 约束，多个工具描述存在交叉歧义时模型会选错工具，而这种简单写法很难从源头保证描述质量；生产框架（如 LangGraph）会考虑工具的渐进式披露（按需绑定以节省 token）与动态加载，以及状态 checkpoint、human-in-the-loop 等能力。不要求候选人在 demo 级代码上实现这些，但应能意识到手写循环在工具规模增长后不可维护。</li>
+<li><strong>次要问题</strong>：<code>str(result)</code> 把 dict 序列化为 Python repr（单引号）而非 JSON，模型解析容易出错，应用 <code>json.dumps</code>；函数返回值只有 content，history 的更新依赖对调用方列表的副作用，接口契约不清晰；无 API 重试/限流处理。</li>
+</ol>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：找出 ≥5 类问题，必须包含协议破坏（1）与可变默认参数（2）；能说明安全问题的实际攻击路径（提示词注入 → 工具被滥用）；能主动谈到上下文管理（6）或工具工程化（8）等进阶话题；修复方向具体可落地</li>
+<li>3 分：找出 3-4 类问题，含（1）或（2）之一；修复方向正确但较笼统</li>
+<li>2 分：只找出异常处理缺失、死循环这类表层问题，未发现协议 bug 和可变默认参数</li>
+<li>1 分：仅做语法层面评论，或认为"Demo 能跑通就没问题"</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>协议 bug（缺 assistant 的 tool_calls 消息）为什么在某些封装下"看起来能跑"？（考察对 API 契约的理解——封装层可能自动补全，但依赖未声明行为是隐患；更换 provider 就会失败）</li>
+<li>如果工具执行耗时很长（如查数仓 30 秒），这个同步循环有什么问题？（阻塞、无超时、无法并发多个 tool_calls——考察对 agent 执行模型的深入理解）</li>
+<li>生产环境把一个 Agent 上线，除了修这些 bug 还需要什么？（观测/日志、成本配额、工具权限分级、评测集回归——开放题，看工程视野）</li>
+<li><code>history</code> 参数的正确设计应该是什么？（None 默认值 + 拷贝；或显式返回新 history 而非副作用修改——考察接口设计意识）</li>
+<li>什么时候应该上手写循环、什么时候应该用 LangGraph 这类框架？框架帮你解决了什么，代价是什么？（框架解决：状态机/checkpoint、工具 schema 绑定、中断恢复、流式输出；代价：抽象黑盒、调试成本、版本耦合——考察技术选型的权衡意识，有框架经验的候选人应能讲出具体痛点）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>只指出"没有 try/except"，把健壮性问题当成全部</li>
+<li>发现 <code>history=[]</code> 但说不清后果（说不上"共享可变状态导致会话污染"）</li>
+<li>认为工具调用消息只要 append 结果就行，不了解 assistant 消息与 tool_call_id 的配对要求</li>
+<li>对 <code>delete_file</code> 无确认机制无动于衷，只关注"代码能不能跑"</li>
+</ul>
+<hr /></div>
+      </details>
+    </article>
+
+    <article class="question" data-dim="PY" data-diff="L2" id="PY-002">
+      <h3>PY-002 代码审查：pandas 日报表脚本的问题排查</h3>
+      <div class="badges"><span class="badge diff">L2</span><span class="badge level">中级 / 高级</span><span class="badge time">25 分钟</span></div>
+      <div class="stem"><p><strong>场景与题干</strong></p>
+<p>团队同学写了一个每日对账报表脚本：读取订单和商户维表 CSV，过滤取消订单、填充缺失金额、关联商户、汇总输出。脚本不报错、能出数，但产出的数字是错的。请找出其中<strong>所有问题</strong>——包括会导致结果错误的 bug，和不影响正确性但有性能/健壮性隐患的写法（bad practice），说明每个问题的后果并给出修复。</p>
+<pre><code class="language-python">import pandas as pd
+
+def build_daily_report(order_path, merchant_path, out_path):
+    orders = pd.read_csv(order_path)
+    merchants = pd.read_csv(merchant_path)
+
+    # 1) 过滤取消订单
+    orders = orders[orders[&quot;status&quot;] != &quot;cancelled&quot;]
+
+    # 2) 填充缺失金额
+    orders[&quot;amount&quot;].fillna(0)
+
+    # 3) 关联商户维表
+    df = orders.merge(merchants, on=&quot;merchant_id&quot;)
+
+    # 4) 解析日期
+    df[&quot;dt&quot;] = pd.to_datetime(df[&quot;created_at&quot;])
+
+    # 5) 按商户汇总
+    result = df.groupby(&quot;merchant_id&quot;).agg(
+        total_amount=(&quot;amount&quot;, &quot;sum&quot;),
+        order_cnt=(&quot;order_id&quot;, &quot;count&quot;),
+    )
+
+    # 6) 计算含税金额
+    result[&quot;tax_included&quot;] = result.apply(
+        lambda r: r[&quot;total_amount&quot;] * 1.07, axis=1)
+
+    # 7) 导出报表
+    result.to_csv(out_path)
+    return result
+</code></pre>
+<p>测试数据（供面试官实测验证）：</p>
+<pre><code class="language-csv"># orders.csv
+order_id,merchant_id,amount,status,created_at
+o1,1,100,success,2026-07-01
+o2,2,200,success,2026-07-02
+o3,2,,success,2026-07-03
+o4,9,400,success,2026-07-04
+o5,3,300,,2026-07-05
+o6,1,50,cancelled,2026-07-06
+
+# merchants.csv（注意 M2 有两行重复）
+merchant_id,merchant_name,country
+1,Alpha,SG
+2,Beta,SG
+2,Beta,SG
+3,Gamma,MY
+</code></pre></div>
+      
+      <details class="interviewer">
+        <summary>🔒 面试官内容（参考答案 / 评分细则 / 追问 / 典型错误）——对候选人隐藏</summary>
+        <div class="interviewer-body"><p><strong>参考答案</strong></p>
+<p><strong>硬性 bug（结果错误，共 3 个）：</strong></p>
+<ol>
+<li><strong><code>fillna(0)</code> 结果未赋回，是无效操作</strong>（第 2 步）。pandas 的绝大多数方法返回新对象、不原地修改——这行执行后 <code>amount</code> 里的 NaN 原样保留，且<strong>没有任何报错</strong>。后果：o3 的缺失金额未按预期填 0；<code>sum</code> 聚合恰好会跳过 NaN 所以本例总账看起来"碰巧没错"，但任何后续涉及 NaN 的计算（如乘以税率、求均值的分母）都会产出 NaN 并静默传播。修复：<code>orders["amount"] = orders["amount"].fillna( 0)</code>。</li>
+<li><strong>merge 的两个静默陷阱</strong>（第 3 步）：a) 默认 <code>how="inner"</code> 且未加 <code>validate</code>——merchants 里 M2 重复两行，导致 o2、o3 各被关联出两份，<strong>汇总金额和单量翻倍</strong>（实测 M2 从应有的 2 单/200 变成 4 单/400）；b) o4 的 merchant_id=9 在维表中不存在，inner join 使其<strong>静默消失</strong>，无任何告警。修复：维表先按主键去重（或修好上游）；<code>merge(..., how="left", validate="many_to_one")</code> 让重复直接报错；对未匹配记录显式告警而不是丢弃。</li>
+<li><strong>NaN 参与的比较过滤</strong>（第 1 步）：<code>status != "cancelled"</code> 对 status 为 NaN 的行求值结果是"非 true"→ o5 被静默过滤。这与 SQL 里 <code>NULL &lt;&gt; 'cancelled'</code> 的语义陷阱完全一致。修复：<code>(orders["status"] != "cancelled") | (orders["status"].isna())</code>，并与业务方确认空状态的口径。</li>
+</ol>
+<p><strong>软性 bad practice（不报错、结果可能对，但有隐患，共 3 个）：</strong></p>
+<ol start="4">
+<li><strong><code>apply(axis=1)</code> 逐行计算</strong>（第 6 步）：<code>r["total_amount"] * 1.07</code> 是纯粹的列运算，应直接用向量化 <code>result["total_amount"] * 1.07</code>。apply 逐行 Python 回调在百万行量级下慢 1-2 个数量级。</li>
+<li><strong><code>to_datetime</code> 依赖隐式格式推断</strong>（第 4 步）：数据里混入 <code>01/02/2026</code> 这类格式时会产生日月歧义（1 月 2 日还是 2 月 1 日），不同版本行为不一，可能静默解析错误或产生 NaT。修复：显式 <code>format=</code> 或 <code>format="mixed"</code> 并配合 <code>errors=</code> 策略 + 解析失败率监控。</li>
+<li><strong><code>to_csv</code> 默认写出行索引</strong>（第 7 步）：产出文件多一列无名索引，下游再次读取变成 <code>Unnamed: 0</code> 脏列。修复：<code>to_csv(out_path, index=False)</code>。</li>
+</ol>
+<p>实测对比（已在 pandas 3.0 环境验证）：错误版本 M2 输出 4 单/400、M3 的 o5 和 o4 整单消失；修复版本输出 M 1=1 单/100、M2=2 单/200、M3=1 单/300，o4 进入未匹配告警。</p>
+<p><strong>评分细则</strong></p>
+<ul>
+<li>4 分：3 个硬 bug 全部找出（必须包含 merge 膨胀和 NaN 过滤这两个静默错误），并指出 ≥2 个软性写法问题；能解释每个 bug 的静默机制（为什么不报错）；主动提出"这类脚本必须有行数/金额对账"</li>
+<li>3 分：找出 2 个硬 bug + 1 个软问题，修复方向正确</li>
+<li>2 分：只看出 apply、to_datetime 这类写法问题，未发现数据正确性 bug</li>
+<li>1 分：仅做代码风格评论，或认为"不报错就是对的"</li>
+</ul>
+<p><strong>追问线索</strong></p>
+<ol>
+<li>这几个 bug 为什么全是"静默"的？pandas/SQL 这类数据处理工具链上，什么机制能兜底？（行数对账、金额对账、merge validate、断言——考察数据质量意识）</li>
+<li>pandas 3.0 默认开启 Copy-on-Write 后，<code>df[df.a &gt; 0]["b"] = 1</code> 这种链式赋值会怎样？（直接报错而非静默无效——为什么题目里的无效操作要用 fillna 未赋回来演示；考察对版本行为演进的了解，可选加分项）</li>
+<li>CSV 千万行量级时这个脚本还有什么问题？（全量读入内存 → chunksize 分批、指定 dtype 减少内存、pyarrow 引擎、或上 Spark）</li>
+<li><code>groupby().agg(sum)</code> 对 NaN 的处理语义是什么？count 和 size 的区别？（sum 跳过 NaN、count 计非空、size 计全部——区分"碰巧对了"和"真的对了"）</li>
+</ol>
+<p><strong>典型错误</strong></p>
+<ul>
+<li>只看代码不跑数据，凭目测下结论</li>
+<li>认为 merge 是"标准操作不会错"，没想过维表可能有重复、事实表可能有孤儿</li>
+<li>发现 NaN 过滤问题但说不清机制（"NaN 不等于任何值，包括它自己参与的布尔比较结果都不为 true"）</li>
+</ul>
+<hr /></div>
+      </details>
+    </article></section>
+  </main>
+</div>
+<script>
+document.querySelectorAll('.filters button[data-f]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filters button[data-f]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.f;
+    document.querySelectorAll('.question').forEach(q => {
+      q.style.display = (!f || q.dataset.diff.includes(f)) ? '' : 'none';
+    });
+  });
+});
+</script>
+</body>
+</html>
